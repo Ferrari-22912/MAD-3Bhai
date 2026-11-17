@@ -7,9 +7,40 @@ Flutter (Android + iOS), Clean Architecture, Supabase backend.
 > Supabase + Gemini setup and a map of every file: see **SETUP_SUPABASE_GEMINI.md**.
 > Database scripts to paste into Supabase: see **supabase/sql/**.
 
+## Deploy the web app to Vercel
+
+This repository is a Flutter app, so Vercel needs a Flutter SDK before it can
+build the site. `vercel.json` and the scripts in `scripts/` configure that
+build automatically: Vercel downloads the pinned Flutter SDK, resolves Dart
+packages, builds the web app, and serves `build/web` with SPA route fallback.
+No manual framework override or separate build output setting is needed when
+you import the repository from its root.
+
+For a real Supabase deployment, add these environment variables in Vercel
+(Project Settings > Environment Variables), selecting the environments you
+use, then redeploy:
+
+- `SUPABASE_URL` — your Supabase project URL
+- `SUPABASE_ANON_KEY` — your Supabase anon/public key (never use a `service_role` key here)
+
+Set both variables or neither. If neither is present, the site intentionally
+builds in demo mode. For email confirmation, add your production domain (and
+any preview domains you use) to Supabase Authentication > URL Configuration >
+Redirect URLs (for local browser testing you can allow `http://localhost:*/**`).
+Web signup redirects to the current site origin; native builds use the Supabase
+Site URL.
+
+The web build uses Flutter `3.44.0` by default (the minimum version required by the locked packages). To test the same output
+locally after installing Flutter:
+
+```bash
+flutter pub get
+flutter build web --release
+```
+
 ## Quick start (demo mode, no accounts needed)
 
-Requires Flutter 3.27 or newer.
+Requires Flutter 3.44 or newer (the locked dependencies require Dart 3.12).
 
 ```bash
 flutter pub get

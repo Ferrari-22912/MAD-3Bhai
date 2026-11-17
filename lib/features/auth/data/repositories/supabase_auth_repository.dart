@@ -41,12 +41,20 @@ class SupabaseAuthRepository implements AuthRepository {
     required String password,
   }) async {
     try {
+      // On web, return email-confirmation links to the current deployment
+      // instead of a localhost-only development URL. Native builds leave this
+      // unset and use the Supabase project's configured Site URL.
+      final currentUri = Uri.base;
+      final emailRedirectTo = currentUri.scheme == 'http' ||
+              currentUri.scheme == 'https'
+          ? currentUri.origin
+          : null;
       final res = await _client.auth.signUp(
-  email: email.trim(),
-  password: password,
-  data: {'name': name},
-  emailRedirectTo: 'http://localhost:3000/',
-);
+        email: email.trim(),
+        password: password,
+        data: {'name': name},
+        emailRedirectTo: emailRedirectTo,
+      );
       final user = res.user;
       if (user == null) throw const Failure('Could not create the account.');
       if (res.session == null) {
