@@ -30,6 +30,11 @@ fi
 export FLUTTER_SDK_DIR
 export PATH="${FLUTTER_SDK_DIR}/bin:${PATH}"
 export CI=true
+
+# The SDK archive contains its own Git checkout. Vercel may unpack the cache
+# as a different user from the build process, which triggers Git's safe.directory
+# ownership check when Flutter runs git to report its version/channel.
+git config --global --add safe.directory "${FLUTTER_SDK_DIR}"
 export FLUTTER_SUPPRESS_ANALYTICS=true
 
 flutter config --no-analytics
