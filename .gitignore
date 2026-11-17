@@ -1,0 +1,32 @@
+# Flutter-generated files
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Local configuration and private credentials
+/env/*.json
+!/env/*.example.json
+/supabase/.env
+/supabase/.temp/
+
+# Android-generated files and signing secrets
+/android/.gradle/
+/android/local.properties
+/android/key.properties
+*.jks
+*.keystore
+
+# iOS-generated files
+**/Pods/
+**/Flutter/ephemeral/
+**/Flutter/Generated.xcconfig
+**/Flutter/flutter_export_environment.sh
+
+# Other dependencies
+node_modules/
+
+# Generated application packages and archives
+*.apk
+*.aab
+*.zip
