@@ -59,6 +59,20 @@ Smaller files, one per phone type (use `app-arm64-v8a-release.apk` on most phone
 In VS Code you can also press Ctrl+Shift+P > **Tasks: Run Task** >
 `Build APK (release, with Supabase)`.
 
+### Build an APK with GitHub Actions
+The **Android APK** workflow runs on pushes, pull requests, and manual dispatches.
+Open the repository's **Actions** tab, select **Android APK**, and choose
+**Run workflow** to build on demand. When it completes, download the
+`recipe-bhai-apk-<commit>` artifact from that run. Artifacts are retained for
+14 days.
+
+To build the APK connected to Supabase, add the repository Actions variables
+`SUPABASE_URL` and `SUPABASE_ANON_KEY` under **Settings > Secrets and variables
+> Actions > Variables**. These are public client configuration values, not
+service-role credentials. If either is unset, the workflow still produces a
+demo-mode APK. The APK uses the Android debug signing configuration and is for
+testing/sharing, not a Google Play release.
+
 ### Install the APK over USB
     adb install -r build/app/outputs/flutter-apk/app-release.apk
 or `flutter install -d <your-device-id>`, or copy the file to the phone and tap it.

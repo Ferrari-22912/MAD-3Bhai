@@ -7,7 +7,7 @@ The app's visible name is Recipe Bhai. The internal Dart package name and
 Android/iOS application identifiers stay unchanged so existing builds and
 installations remain compatible.
 
-> Full step-by-step guide (USB debugging, APK, iOS): see **HOW_TO_RUN.md**.
+> Build locally or download a CI-built Android APK: see **HOW_TO_RUN.md**.
 > Supabase + Gemini setup and a map of every file: see **SETUP_SUPABASE_GEMINI.md**.
 > Configure authentication email through Brevo: see **SUPABASE_BREVO_SMTP.md**.
 > Play Store readiness and handoff checklist: see **PLAY_STORE_READINESS.md**.
