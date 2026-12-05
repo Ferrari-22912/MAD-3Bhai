@@ -54,7 +54,7 @@ jobs:
           flutter build apk "${build_args[@]}" 2>&1 | tee build-apk.log
 
       - name: Surface APK build diagnostics
-        if: steps.build_apk.outcome == 'failure'
+        if: failure() && steps.build_apk.outcome == 'failure'
         run: |
           if [[ -f build-apk.log ]]; then
             while IFS= read -r line; do
