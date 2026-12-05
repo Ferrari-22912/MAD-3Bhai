@@ -63,10 +63,12 @@ class ThreeBhaiApp extends StatefulWidget {
   const ThreeBhaiApp({
     super.key,
     this.initialPasswordRecovery = false,
+    this.initialEmailConfirmation = false,
     this.appLinks,
   });
 
   final bool initialPasswordRecovery;
+  final bool initialEmailConfirmation;
   final AppLinks? appLinks;
 
   @override
@@ -78,12 +80,14 @@ class _ThreeBhaiAppState extends State<ThreeBhaiApp> {
   StreamSubscription<dynamic>? _authSubscription;
   StreamSubscription<Uri>? _appLinkSubscription;
   late bool _recoveryRouteActive;
+  late bool _emailConfirmationPending;
 
   @override
   void initState() {
     super.initState();
     _recoveryRouteActive =
         widget.initialPasswordRecovery || _startsOnPasswordResetRoute();
+    _emailConfirmationPending = widget.initialEmailConfirmation;
 
     if (!kIsWeb) {
       final appLinks = widget.appLinks ?? AppLinks();
@@ -95,6 +99,9 @@ class _ThreeBhaiAppState extends State<ThreeBhaiApp> {
         (data) {
           if (data.event == AuthChangeEvent.passwordRecovery) {
             _openPasswordReset();
+          } else if (data.event == AuthChangeEvent.signedIn &&
+              _emailConfirmationPending) {
+            _completeEmailConfirmation();
           }
         },
       );
@@ -102,13 +109,36 @@ class _ThreeBhaiAppState extends State<ThreeBhaiApp> {
   }
 
   void _handleAppLink(Uri? uri) {
-    if (uri != null) unawaited(_handleAppLinkAsync(uri));
+    if (uri == null) return;
+    if (AuthRedirect.isEmailConfirmation(uri)) {
+      _emailConfirmationPending = true;
+      // The SDK and this listener both receive app links. If the SDK has
+      // already exchanged the PKCE code, finish routing even though its
+      // signedIn event arrived before this listener classified the URI.
+      if (AppConfig.hasSupabase &&
+          Supabase.instance.client.auth.currentUser != null) {
+        _completeEmailConfirmation();
+      }
+    }
+    unawaited(_handleAppLinkAsync(uri));
   }
 
   Future<void> _handleAppLinkAsync(Uri uri) async {
     if (await PasswordRecoveryIntent.consumeCallback(uri)) {
       _openPasswordReset();
     }
+  }
+
+  void _completeEmailConfirmation() {
+    if (!mounted || !_emailConfirmationPending) return;
+    _emailConfirmationPending = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+        AppRoutes.ingredients,
+        (route) => false,
+      );
+    });
   }
 
   void _openPasswordReset() {

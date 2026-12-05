@@ -1,0 +1,83 @@
+name: Android APK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Build and publish APK artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Verify checked-in Supabase build config
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          config = json.loads(Path('env/dev.example.json').read_text())
+          required = ('SUPABASE_URL', 'SUPABASE_ANON_KEY')
+          missing = [key for key in required if not config.get(key)]
+          if missing:
+              raise SystemExit('Missing required Supabase build values: ' + ', '.join(missing))
+          if not config['SUPABASE_URL'].startswith('https://'):
+              raise SystemExit('SUPABASE_URL must use HTTPS')
+          print('Supabase build config is present; values are not printed.')
+          PY
+
+      - name: Generate launcher icons from the app logo
+        run: dart run flutter_launcher_icons
+
+      - name: Build Supabase-connected release APK
+        id: build_apk
+        run: |
+          set -o pipefail
+          flutter build apk --release --dart-define-from-file=env/dev.example.json 2>&1 | tee build-apk.log
+
+      - name: Surface APK build diagnostics
+        if: failure() && steps.build_apk.outcome == 'failure'
+        run: |
+          if [[ -f build-apk.log ]]; then
+            while IFS= read -r line; do
+              printf '::error title=Flutter APK build::%s\n' "${line//%/%25}"
+            done < <(tail -n 30 build-apk.log)
+          fi
+
+      - name: Run Flutter tests
+        run: flutter test
+
+      - name: Upload APK
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: recipe-bhai-apk-${{ github.sha }}
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14

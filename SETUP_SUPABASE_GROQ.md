@@ -1,4 +1,4 @@
-# Supabase + Gemini setup for Recipe Bhai
+# Supabase + Groq setup for Recipe Bhai
 
 Do this once as the developer. After it, every user can sign up, search recipes
 and chat with Chef Bhai, each with their own private data, and nobody ever
@@ -10,7 +10,7 @@ types an API key.
 |---|---|
 | Database scripts (paste into Supabase) | `supabase/sql/01_search_history.sql`, `02_storage_recipe_images.sql`, `03_chat_messages.sql`, `04_verify.sql` |
 | Same scripts as one CLI migration | `supabase/migrations/20260101000000_init.sql` |
-| Recipe engine (Spoonacular, TheMealDB, Gemini fallback) | `supabase/functions/find-recipes/index.ts` |
+| Recipe engine (Spoonacular, TheMealDB, Groq fallback) | `supabase/functions/find-recipes/index.ts` |
 | Chef Bhai chat (Groq model, cooking topics only) | `supabase/functions/chef-chat/index.ts` |
 | Permanent account deletion (authenticated user only) | `supabase/functions/delete-account/index.ts` |
 | Where secret keys go | `supabase/.env.example` (copy to `supabase/.env`) |
@@ -26,8 +26,8 @@ types an API key.
 
 ## 2. Create the Supabase project
 1. Go to supabase.com, sign in, **New project**. Save the database password.
-2. **Authentication > Providers > Email**: keep Email on, turn **off** "Confirm email" while testing.
-3. **Project Settings > API** (or the "Connect" button): copy the **Project URL** and the **anon public key**.
+2. **Authentication > Providers > Email**: keep Email on. Enable **Confirm email** to require users to verify their address; when it is disabled, Supabase skips the confirmation-email flow, so do not use that setting to test email links.
+3. **Project Settings > API** (or the "Connect" button): copy the **Project URL** and the **publishable key** (or legacy anon public key). Both are public client values; never use the service-role key in the app.
 
 ## 3. Create the tables
 Dashboard > **SQL Editor** > **New query**. Paste each file's whole content and click **Run**, in this order:
@@ -38,34 +38,37 @@ Dashboard > **SQL Editor** > **New query**. Paste each file's whole content and 
 
 ### Configure password recovery and email redirects
 In **Authentication > URL Configuration**, set your real website as the Site URL
-and allow these exact redirect destinations:
+(it is a fallback, not the native callback) and add each exact destination below
+to **Redirect URLs**. Replace `YOUR_WEB_DOMAIN` with the deployed web origin;
+add the corresponding local web origins while developing.
 
-- `https://YOUR_WEB_DOMAIN/reset-password` for the web app (add the local web
-  URL while developing).
-- `com.threebhai.app://auth/reset-password` for the Android/iOS app.
+- `https://YOUR_WEB_DOMAIN` — web sign-up confirmation.
+- `https://YOUR_WEB_DOMAIN/reset-password` — web password recovery.
+- `com.threebhai.app://auth/confirm-email` — Android/iOS sign-up confirmation.
+- `com.threebhai.app://auth/reset-password` — Android/iOS password recovery.
 
-The login page's **Forgot password?** flow sends an email; opening its link
-lands on a dedicated screen where the user enters and confirms a new password.
-The app captures cold-start app links before Supabase processes the callback and
-also handles recovery markers in the URL. A short-lived local hint covers a
-root-level PKCE callback, but it is only a fallback: Supabase must send a valid
-recovery session and the exact redirect must be allowlisted. Keep the Reset
-Password email template's action link based on
-`{{ .ConfirmationURL }}` so Supabase respects the requested redirect. SMTP
-setup and sender verification are documented in `SUPABASE_BREVO_SMTP.md`.
+The mobile app passes the appropriate native callback explicitly to Supabase
+for both sign-up and password recovery. On email confirmation, the app's
+Supabase Flutter SDK exchanges the same-device PKCE code for a session and the
+app routes the verified user into Recipe Bhai. On password recovery, it opens
+the branded new-password screen. Keep the **Confirm signup** and **Reset
+Password** email templates' action links based on `{{ .ConfirmationURL }}` so
+Supabase validates the token and honors the redirect requested by the app; do
+not replace it with a hard-coded web login URL. Test with the app installed on
+the same device where sign-up or password reset was requested. SMTP setup and
+sender verification are documented in `SUPABASE_BREVO_SMTP.md`.
 
-## 4. Get a Gemini key
-1. Open https://aistudio.google.com/apikey and sign in with a Google account.
-2. **Create API key**, copy it.
-3. Optional test (replace YOUR_KEY):
-   `curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" -H "x-goog-api-key: YOUR_KEY" -H "Content-Type: application/json" -d "{\"contents\":[{\"parts\":[{\"text\":\"Say hi\"}]}]}"`
-4. The free tier has daily limits. If Google retires the model name later, set `GEMINI_MODEL` to a current one in the secrets below.
+## 4. Get a Groq API key
+1. Open https://console.groq.com/keys and create a Groq API key.
+2. Keep the key private and store it only in Supabase Edge Function secrets.
+3. The project defaults to the Groq model `openai/gpt-oss-20b`. If you change it, set `GROQ_MODEL` in the same secrets configuration.
+4. This one key powers Chef Bhai chat and the AI recipe fallback. Spoonacular and TheMealDB remain the primary recipe sources.
 
 ## 5. Store the keys on the server (one time)
 **Option A: Supabase CLI** (install from supabase.com/docs/guides/cli)
 
     copy supabase\.env.example supabase\.env        (Mac/Linux: cp)
-    # edit supabase/.env and set GEMINI_API_KEY / GROQ_API_KEY (SPOONACULAR_API_KEY is optional)
+    # edit supabase/.env and set GROQ_API_KEY (SPOONACULAR_API_KEY is optional)
     supabase login
     supabase link --project-ref YOUR-PROJECT-REF
     supabase secrets set --env-file supabase/.env
@@ -76,7 +79,7 @@ setup and sender verification are documented in `SUPABASE_BREVO_SMTP.md`.
 Your project ref is the part of the URL before `.supabase.co`.
 
 **Option B: dashboard only**
-- **Edge Functions > Secrets**: add `GEMINI_API_KEY` (and optionally `SPOONACULAR_API_KEY`, `GEMINI_MODEL`) for recipe search, plus `GROQ_API_KEY` (and optionally `GROQ_MODEL`) for Chef Bhai chat.
+- **Edge Functions > Secrets**: add `GROQ_API_KEY` and optionally `GROQ_MODEL` for Chef Bhai chat and the AI recipe fallback. Add `SPOONACULAR_API_KEY` if you want Spoonacular as the first recipe provider; TheMealDB remains available without it.
 - **Edge Functions > Deploy a new function > Via Editor**: deploy `find-recipes` and `chef-chat` with their matching files. Also deploy `delete-account` from `supabase/functions/delete-account/index.ts` (keep JWT verification enabled); the Settings screen needs it for permanent account deletion.
 
 ## 6. Give the app the public values
@@ -92,6 +95,7 @@ Without `env/dev.json` the app runs in demo mode (a banner says so).
 - Every user has one private chat thread and their own recipe history, stored with their user id.
 - Row Level Security lets a user read and delete only their own rows.
 - Users cannot insert chat rows at all; only the `chef-chat` function (service role) writes them, so replies cannot be forged.
+- Recipe ingredients are sent to Spoonacular when configured, then TheMealDB; if neither returns recipes and `GROQ_API_KEY` is configured, the ingredient list is sent to Groq for recipe suggestions.
 - Chat history sent to Groq is loaded from the database by user id, never taken from the phone.
 - Keys live only in Edge Function secrets, never in the app.
 

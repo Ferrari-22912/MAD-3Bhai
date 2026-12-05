@@ -103,7 +103,7 @@ class _ChatPageState extends State<ChatPage> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Text(
-                    'Demo mode: connect Supabase + Gemini for real answers.',
+                    'Demo mode: connect Supabase + Groq for real answers.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12.5, color: AppColors.ink),
                   ),

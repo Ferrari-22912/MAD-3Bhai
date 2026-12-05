@@ -8,7 +8,7 @@ Project-specific status snapshot: **2026-11-17**. This is a developer handoff ch
 - Android application ID: `com.threebhai.app`. It is set in `android/app/build.gradle.kts`; confirm it is available and approved in the instructor's Play Console before the first upload. It cannot be changed for an existing Play listing.
 - Current source version: `0.1.0+1` in `pubspec.yaml` (version name `0.1.0`, version code `1`). Choose the public first-release version and increment the code as needed.
 - The app supports sign-up/login, searches recipes from selected ingredients, shows recipes and missing ingredients, keeps per-user search history, and offers the Chef Bhai cooking chat.
-- Supabase Auth, database, and Edge Functions are used in the configured build. Depending on deployed secrets, recipe requests can be processed by TheMealDB, Spoonacular, and Gemini; Chef Bhai chat is sent to Groq. Supabase stores account, search-history, and chat data. Brevo is used for Auth email delivery when configured. Confirm the actual providers and their retention settings for the release project.
+- Supabase Auth, database, and Edge Functions are used in the configured build. Recipe requests use TheMealDB, optionally Spoonacular, then Groq as an AI fallback; Chef Bhai chat is also sent to Groq. Supabase stores account, search-history, and chat data. Brevo is used for Auth email delivery when configured. Confirm the actual providers and their retention settings for the release project.
 - The Android manifest currently requests only `INTERNET`; no ads or billing SDKs/features were found in the current source. Recheck the final merged manifest and dependencies before declaration.
 - The existing chef logo is retained. A Play-listing-size icon has been exported from the existing artwork to `play_store_assets/app_icon_512.png` (512 × 512 PNG, about 108 KB).
 
@@ -79,7 +79,7 @@ Use these as investigation prompts, not pre-filled legal answers:
 
 - **Account information:** email, optional display name, and Supabase user ID are used for authentication and associating private history/chat.
 - **User-generated/app activity:** selected ingredient names, recipe-search history/results, and chat messages are stored or processed to provide the app features.
-- **Sharing/processing:** Supabase hosts Auth/database/functions; Brevo may deliver Auth emails; the recipe function can send ingredient terms to TheMealDB, Spoonacular, or Gemini depending on configuration; Chef Bhai chat text/context is processed by Groq. The demo build can call TheMealDB directly.
+- **Sharing/processing:** Supabase hosts Auth/database/functions; Brevo may deliver Auth emails; the recipe function can send ingredient terms to TheMealDB, Spoonacular, or Groq depending on configuration; Chef Bhai chat text/context is processed by Groq. A demo build can call TheMealDB directly.
 - **Transport:** app requests use HTTPS. Verify the production endpoints, provider terms, retention, and data-at-rest assurances before claiming a specific security or retention answer.
 - **Deletion:** user-level history/chat rows are associated with the Supabase Auth user and cascade on account deletion. The app now offers typed-confirmation deletion through a server-side function; it removes files under the user's `recipe-images/<user-id>/` folder before deleting the Auth user. Deploy and verify the function, and audit production for any other user-owned data before release.
 
