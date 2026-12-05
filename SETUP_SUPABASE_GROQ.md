@@ -26,7 +26,7 @@ types an API key.
 
 ## 2. Create the Supabase project
 1. Go to supabase.com, sign in, **New project**. Save the database password.
-2. **Authentication > Providers > Email**: keep Email on, turn **off** "Confirm email" while testing.
+2. **Authentication > Providers > Email**: keep Email on. Enable **Confirm email** to require users to verify their address; when it is disabled, Supabase skips the confirmation-email flow, so do not use that setting to test email links.
 3. **Project Settings > API** (or the "Connect" button): copy the **Project URL** and the **publishable key** (or legacy anon public key). Both are public client values; never use the service-role key in the app.
 
 ## 3. Create the tables
@@ -38,21 +38,25 @@ Dashboard > **SQL Editor** > **New query**. Paste each file's whole content and 
 
 ### Configure password recovery and email redirects
 In **Authentication > URL Configuration**, set your real website as the Site URL
-and allow these exact redirect destinations:
+(it is a fallback, not the native callback) and add each exact destination below
+to **Redirect URLs**. Replace `YOUR_WEB_DOMAIN` with the deployed web origin;
+add the corresponding local web origins while developing.
 
-- `https://YOUR_WEB_DOMAIN/reset-password` for the web app (add the local web
-  URL while developing).
-- `com.threebhai.app://auth/reset-password` for the Android/iOS app.
+- `https://YOUR_WEB_DOMAIN` — web sign-up confirmation.
+- `https://YOUR_WEB_DOMAIN/reset-password` — web password recovery.
+- `com.threebhai.app://auth/confirm-email` — Android/iOS sign-up confirmation.
+- `com.threebhai.app://auth/reset-password` — Android/iOS password recovery.
 
-The login page's **Forgot password?** flow sends an email; opening its link
-lands on a dedicated screen where the user enters and confirms a new password.
-The app captures cold-start app links before Supabase processes the callback and
-also handles recovery markers in the URL. A short-lived local hint covers a
-root-level PKCE callback, but it is only a fallback: Supabase must send a valid
-recovery session and the exact redirect must be allowlisted. Keep the Reset
-Password email template's action link based on
-`{{ .ConfirmationURL }}` so Supabase respects the requested redirect. SMTP
-setup and sender verification are documented in `SUPABASE_BREVO_SMTP.md`.
+The mobile app passes the appropriate native callback explicitly to Supabase
+for both sign-up and password recovery. On email confirmation, the app's
+Supabase Flutter SDK exchanges the same-device PKCE code for a session and the
+app routes the verified user into Recipe Bhai. On password recovery, it opens
+the branded new-password screen. Keep the **Confirm signup** and **Reset
+Password** email templates' action links based on `{{ .ConfirmationURL }}` so
+Supabase validates the token and honors the redirect requested by the app; do
+not replace it with a hard-coded web login URL. Test with the app installed on
+the same device where sign-up or password reset was requested. SMTP setup and
+sender verification are documented in `SUPABASE_BREVO_SMTP.md`.
 
 ## 4. Get a Groq API key
 1. Open https://console.groq.com/keys and create a Groq API key.

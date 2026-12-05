@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import 'package:three_bhai/core/error/failures.dart';
+import 'package:three_bhai/core/navigation/auth_redirect.dart';
 import 'package:three_bhai/core/navigation/password_recovery_intent.dart';
 import 'package:three_bhai/features/auth/domain/entities/auth_user.dart';
 import 'package:three_bhai/features/auth/domain/repositories/auth_repository.dart';
@@ -46,14 +47,14 @@ class SupabaseAuthRepository implements AuthRepository {
     required String password,
   }) async {
     try {
-      // On web, return email-confirmation links to the current deployment
-      // instead of a localhost-only development URL. Native builds leave this
-      // unset and use the Supabase project's configured Site URL.
+      // Web confirmation returns to the current deployment. Native builds
+      // must override Supabase's Site URL with a registered app deep link so
+      // the SDK can exchange the PKCE code on this device.
       final currentUri = Uri.base;
       final emailRedirectTo = currentUri.scheme == 'http' ||
               currentUri.scheme == 'https'
           ? currentUri.origin
-          : null;
+          : AuthRedirect.nativeEmailConfirmationRedirect;
       final res = await _client.auth.signUp(
         email: email.trim(),
         password: password,
@@ -154,7 +155,7 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   String get _passwordResetRedirect {
-    if (!kIsWeb) return 'com.threebhai.app://auth/reset-password';
+    if (!kIsWeb) return AuthRedirect.nativePasswordResetRedirect;
     return Uri.base
         .replace(path: '/reset-password', query: null, fragment: null)
         .toString();

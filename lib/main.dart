@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:three_bhai/app.dart';
 import 'package:three_bhai/core/config/app_config.dart';
+import 'package:three_bhai/core/navigation/auth_redirect.dart';
 import 'package:three_bhai/core/navigation/password_recovery_intent.dart';
 
 Future<void> main() async {
@@ -14,8 +15,8 @@ Future<void> main() async {
     statusBarIconBrightness: Brightness.dark,
   ));
 
-  // Capture the callback before Supabase initializes and consumes its
-  // recovery tokens. AppLinks also needs to be created early for cold starts.
+  // Capture the callback before Supabase initializes and consumes its auth
+  // tokens. AppLinks also needs to be created early for cold starts.
   AppLinks? appLinks;
   var initialUri = kIsWeb
       ? Uri.base
@@ -30,6 +31,8 @@ Future<void> main() async {
   }
   final initialPasswordRecovery =
       await PasswordRecoveryIntent.consumeCallback(initialUri);
+  final initialEmailConfirmation =
+      AuthRedirect.isEmailConfirmation(initialUri);
 
   if (AppConfig.hasSupabase) {
     await Supabase.initialize(
@@ -41,6 +44,7 @@ Future<void> main() async {
   runApp(
     ThreeBhaiApp(
       initialPasswordRecovery: initialPasswordRecovery,
+      initialEmailConfirmation: initialEmailConfirmation,
       appLinks: appLinks,
     ),
   );

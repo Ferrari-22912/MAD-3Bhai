@@ -13,6 +13,35 @@ void main() {
       ),
       isTrue,
     );
+    expect(
+      AuthRedirect.isPasswordRecovery(
+        Uri.parse(AuthRedirect.nativePasswordResetRedirect),
+      ),
+      isTrue,
+    );
+  });
+
+  test('recognizes native Supabase email confirmation callbacks', () {
+    expect(
+      AuthRedirect.isEmailConfirmation(
+        Uri.parse(
+          '${AuthRedirect.nativeEmailConfirmationRedirect}?code=signup-code',
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      AuthRedirect.isEmailConfirmation(
+        Uri.parse('https://recipe.example/?type=signup&code=signup-code'),
+      ),
+      isTrue,
+    );
+    expect(
+      AuthRedirect.isEmailConfirmation(
+        Uri.parse(AuthRedirect.nativePasswordResetRedirect),
+      ),
+      isFalse,
+    );
   });
 
   test('recognizes recovery markers in a query or token fragment', () {

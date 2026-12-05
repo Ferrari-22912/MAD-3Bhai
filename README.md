@@ -32,12 +32,15 @@ use, then redeploy:
 Set both variables or neither. If neither is present, the site intentionally
 builds in demo mode. For email confirmation, add your production domain (and
 any preview domains you use) to Supabase Authentication > URL Configuration >
-Redirect URLs (for local browser testing you can allow `http://localhost:*/**`).
-Web signup redirects to the current site origin; native builds use the Supabase
-Site URL. Password recovery opens the dedicated `/reset-password` page on web
-and `com.threebhai.app://auth/reset-password` on Android/iOS. Add those exact
-callbacks to Supabase Authentication > URL Configuration > Redirect URLs; see
-`SUPABASE_BREVO_SMTP.md` for the SMTP setup and email-template notes.
+Redirect URLs. Web signup redirects to the current site origin; native signup
+and password recovery use explicit app callbacks, not the Site URL:
+`com.threebhai.app://auth/confirm-email` and
+`com.threebhai.app://auth/reset-password`. Web password recovery opens the
+dedicated `/reset-password` page. Add each exact destination to Supabase
+Authentication > URL Configuration > Redirect URLs and keep the Confirm signup
+and Reset Password templates based on `{{ .ConfirmationURL }}`. See
+`SETUP_SUPABASE_GROQ.md` for the complete list and `SUPABASE_BREVO_SMTP.md` for
+SMTP setup and sender verification.
 
 The web build uses Flutter `3.44.0` by default (the minimum version required by the locked packages). Vercel runs the Flutter test suite before building. The build generates a versioned service worker that precaches the web app shell and refreshes its cache when the built files change. Recipe searches are cached for 24 hours in local app/browser storage; a pull-down refresh bypasses that cache, and a recent cached result is available as a fallback during a temporary network/service failure.
 
