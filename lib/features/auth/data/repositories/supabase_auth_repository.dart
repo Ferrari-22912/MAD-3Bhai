@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import 'package:three_bhai/core/error/failures.dart';
+import 'package:three_bhai/core/navigation/password_recovery_intent.dart';
 import 'package:three_bhai/features/auth/domain/entities/auth_user.dart';
 import 'package:three_bhai/features/auth/domain/repositories/auth_repository.dart';
 
@@ -82,6 +83,7 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> sendPasswordResetEmail({required String email}) async {
+    await PasswordRecoveryIntent.markPending();
     try {
       await _client.auth
           .resetPasswordForEmail(
@@ -90,10 +92,13 @@ class SupabaseAuthRepository implements AuthRepository {
           )
           .timeout(const Duration(seconds: 20));
     } on AuthException catch (e) {
+      await PasswordRecoveryIntent.clearPending();
       throw _fromAuth(e);
     } on TimeoutException {
+      await PasswordRecoveryIntent.clearPending();
       throw const NetworkFailure();
     } catch (_) {
+      await PasswordRecoveryIntent.clearPending();
       throw const NetworkFailure();
     }
   }
@@ -104,6 +109,7 @@ class SupabaseAuthRepository implements AuthRepository {
       await _client.auth
           .updateUser(UserAttributes(password: password))
           .timeout(const Duration(seconds: 20));
+      await PasswordRecoveryIntent.clearPending();
     } on AuthException catch (e) {
       throw _fromAuth(e);
     } on TimeoutException {

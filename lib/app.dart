@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:three_bhai/core/config/app_config.dart';
+import 'package:three_bhai/core/navigation/auth_redirect.dart';
+import 'package:three_bhai/core/navigation/password_recovery_intent.dart';
 import 'package:three_bhai/core/theme/app_theme.dart';
 import 'package:three_bhai/features/auth/data/repositories/mock_auth_repository.dart';
 import 'package:three_bhai/features/auth/data/repositories/supabase_auth_repository.dart';
@@ -53,7 +56,14 @@ abstract final class AppRoutes {
 }
 
 class ThreeBhaiApp extends StatefulWidget {
-  const ThreeBhaiApp({super.key});
+  const ThreeBhaiApp({
+    super.key,
+    this.initialPasswordRecovery = false,
+    this.appLinks,
+  });
+
+  final bool initialPasswordRecovery;
+  final AppLinks? appLinks;
 
   @override
   State<ThreeBhaiApp> createState() => _ThreeBhaiAppState();
@@ -62,43 +72,66 @@ class ThreeBhaiApp extends StatefulWidget {
 class _ThreeBhaiAppState extends State<ThreeBhaiApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
   StreamSubscription<dynamic>? _authSubscription;
+  StreamSubscription<Uri>? _appLinkSubscription;
   late bool _recoveryRouteActive;
 
   @override
   void initState() {
     super.initState();
-    _recoveryRouteActive = _startsOnPasswordResetRoute();
+    _recoveryRouteActive =
+        widget.initialPasswordRecovery || _startsOnPasswordResetRoute();
+
+    if (!kIsWeb) {
+      final appLinks = widget.appLinks ?? AppLinks();
+      _appLinkSubscription = appLinks.uriLinkStream.listen(_handleAppLink);
+    }
+
     if (AppConfig.hasSupabase) {
       _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen(
         (data) {
-          if (data.event != AuthChangeEvent.passwordRecovery ||
-              _recoveryRouteActive) {
-            return;
+          if (data.event == AuthChangeEvent.passwordRecovery) {
+            _openPasswordReset();
           }
-          _recoveryRouteActive = true;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            _navigatorKey.currentState?.pushNamedAndRemoveUntil(
-              AppRoutes.resetPassword,
-              (route) => false,
-            );
-          });
         },
       );
     }
   }
 
+  void _handleAppLink(Uri? uri) {
+    if (uri != null) unawaited(_handleAppLinkAsync(uri));
+  }
+
+  Future<void> _handleAppLinkAsync(Uri uri) async {
+    if (await PasswordRecoveryIntent.consumeCallback(uri)) {
+      _openPasswordReset();
+    }
+  }
+
+  void _openPasswordReset() {
+    if (!mounted || _recoveryRouteActive) return;
+    _recoveryRouteActive = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+        AppRoutes.resetPassword,
+        (route) => false,
+      );
+    });
+  }
+
   bool _startsOnPasswordResetRoute() {
-    final route = kIsWeb
-        ? Uri.base.path
+    final uri = kIsWeb
+        ? Uri.base
         : Uri.parse(
             WidgetsBinding.instance.platformDispatcher.defaultRouteName,
-          ).path;
-    return route == AppRoutes.resetPassword;
+          );
+    return AuthRedirect.isPasswordRecovery(uri);
   }
 
   @override
   void dispose() {
     _authSubscription?.cancel();
+    _appLinkSubscription?.cancel();
     super.dispose();
   }
 
