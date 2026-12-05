@@ -52,7 +52,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
           final isLoading = state is AuthLoading;
           return Scaffold(
             body: DecoratedBox(
-              decoration: const BoxDecoration(gradient: AppColors.brandGradient),
+              decoration: BoxDecoration(gradient: AppColors.brandGradient),
               child: SafeArea(
                 child: Center(
                   child: SingleChildScrollView(

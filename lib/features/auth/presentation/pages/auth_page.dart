@@ -75,7 +75,7 @@ class _AuthPageState extends State<AuthPage> {
         final isLoading = state is AuthLoading;
         return Scaffold(
           body: DecoratedBox(
-            decoration: const BoxDecoration(gradient: AppColors.brandGradient),
+            decoration: BoxDecoration(gradient: AppColors.brandGradient),
             child: Stack(
               children: [
                 const Positioned(top: -80, right: -60, child: _GlowCircle(260)),

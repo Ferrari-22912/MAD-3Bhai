@@ -12,6 +12,7 @@ types an API key.
 | Same scripts as one CLI migration | `supabase/migrations/20260101000000_init.sql` |
 | Recipe engine (Spoonacular, TheMealDB, Gemini fallback) | `supabase/functions/find-recipes/index.ts` |
 | Chef Bhai chat (Groq model, cooking topics only) | `supabase/functions/chef-chat/index.ts` |
+| Permanent account deletion (authenticated user only) | `supabase/functions/delete-account/index.ts` |
 | Where secret keys go | `supabase/.env.example` (copy to `supabase/.env`) |
 | Function settings | `supabase/config.toml` |
 | App's public Supabase URL + anon key | `env/dev.example.json` (copy to `env/dev.json`) |
@@ -70,12 +71,13 @@ setup and sender verification are documented in `SUPABASE_BREVO_SMTP.md`.
     supabase secrets set --env-file supabase/.env
     supabase functions deploy find-recipes
     supabase functions deploy chef-chat
+    supabase functions deploy delete-account
 
 Your project ref is the part of the URL before `.supabase.co`.
 
 **Option B: dashboard only**
 - **Edge Functions > Secrets**: add `GEMINI_API_KEY` (and optionally `SPOONACULAR_API_KEY`, `GEMINI_MODEL`) for recipe search, plus `GROQ_API_KEY` (and optionally `GROQ_MODEL`) for Chef Bhai chat.
-- **Edge Functions > Deploy a new function > Via Editor**: name it exactly `find-recipes`, paste `supabase/functions/find-recipes/index.ts`, Deploy. Repeat with name `chef-chat` and its file. Leave "Verify JWT" on.
+- **Edge Functions > Deploy a new function > Via Editor**: deploy `find-recipes` and `chef-chat` with their matching files. Also deploy `delete-account` from `supabase/functions/delete-account/index.ts` (keep JWT verification enabled); the Settings screen needs it for permanent account deletion.
 
 ## 6. Give the app the public values
     copy env\dev.example.json env\dev.json

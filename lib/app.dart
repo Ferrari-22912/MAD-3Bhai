@@ -9,7 +9,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:three_bhai/core/config/app_config.dart';
 import 'package:three_bhai/core/navigation/auth_redirect.dart';
 import 'package:three_bhai/core/navigation/password_recovery_intent.dart';
+import 'package:three_bhai/core/theme/app_colors.dart';
 import 'package:three_bhai/core/theme/app_theme.dart';
+import 'package:three_bhai/core/theme/app_theme_cubit.dart';
 import 'package:three_bhai/features/auth/data/repositories/mock_auth_repository.dart';
 import 'package:three_bhai/features/auth/data/repositories/supabase_auth_repository.dart';
 import 'package:three_bhai/features/auth/domain/repositories/auth_repository.dart';
@@ -48,11 +50,13 @@ import 'package:three_bhai/features/recipe/presentation/bloc/recipe_results_cubi
 import 'package:three_bhai/features/recipe/presentation/pages/history_page.dart';
 import 'package:three_bhai/features/recipe/presentation/pages/ingredient_selection_page.dart';
 import 'package:three_bhai/features/recipe/presentation/pages/recipe_results_page.dart';
+import 'package:three_bhai/features/settings/presentation/pages/settings_page.dart';
 
 abstract final class AppRoutes {
   static const auth = '/';
   static const ingredients = '/ingredients';
   static const resetPassword = '/reset-password';
+  static const settings = '/settings';
 }
 
 class ThreeBhaiApp extends StatefulWidget {
@@ -139,124 +143,130 @@ class _ThreeBhaiAppState extends State<ThreeBhaiApp> {
   Widget build(BuildContext context) {
     final useSupabase = AppConfig.hasSupabase;
 
-    return MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider<http.Client>(
-          create: (_) => http.Client(),
-          dispose: (client) => client.close(),
-        ),
-        RepositoryProvider<AuthRepository>(
-          create: (_) {
-            if (useSupabase) {
-              return SupabaseAuthRepository(Supabase.instance.client);
-            }
-            return MockAuthRepository();
-          },
-        ),
-        RepositoryProvider<IngredientRepository>(
-          create: (_) => MockIngredientRepository(),
-        ),
-        RepositoryProvider<HistoryRepository>(
+    return BlocProvider<AppThemeCubit>(
+      create: (_) => AppThemeCubit()..restore(),
+      child: MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<http.Client>(
+            create: (_) => http.Client(),
+            dispose: (client) => client.close(),
+          ),
+          RepositoryProvider<AuthRepository>(
+            create: (_) {
+              if (useSupabase) {
+                return SupabaseAuthRepository(Supabase.instance.client);
+              }
+              return MockAuthRepository();
+            },
+          ),
+          RepositoryProvider<IngredientRepository>(
+            create: (_) => MockIngredientRepository(),
+          ),
+          RepositoryProvider<HistoryRepository>(
+            create: (context) {
+              if (useSupabase) {
+                return SupabaseHistoryRepository(Supabase.instance.client);
+              }
+              return LocalHistoryRepository(context.read<AuthRepository>());
+            },
+          ),
+          RepositoryProvider<ChatRepository>(
+            create: (context) {
+              if (useSupabase) {
+                return SupabaseChatRepository(Supabase.instance.client);
+              }
+              return LocalChatRepository(context.read<AuthRepository>());
+            },
+          ),
+          RepositoryProvider<RecipeRemoteDataSource>(
+            create: (context) {
+              if (useSupabase) {
+                return EdgeFunctionRecipeDataSource(Supabase.instance.client);
+              }
+              return MealDbRecipeDataSource(context.read<http.Client>());
+            },
+          ),
+          RepositoryProvider<RecipeRepository>(
+            create: (context) {
+              final authRepository = context.read<AuthRepository>();
+              return RecipeRepositoryImpl(
+                CachedRecipeRemoteDataSource(
+                  context.read<RecipeRemoteDataSource>(),
+                  userScope: () =>
+                      authRepository.currentUser?.id ?? 'signed_out',
+                ),
+              );
+            },
+          ),
+        ],
+        child: BlocProvider<AuthCubit>(
           create: (context) {
-            if (useSupabase) {
-              return SupabaseHistoryRepository(Supabase.instance.client);
-            }
-            return LocalHistoryRepository(context.read<AuthRepository>());
-          },
-        ),
-        RepositoryProvider<ChatRepository>(
-          create: (context) {
-            if (useSupabase) {
-              return SupabaseChatRepository(Supabase.instance.client);
-            }
-            return LocalChatRepository(context.read<AuthRepository>());
-          },
-        ),
-        RepositoryProvider<RecipeRemoteDataSource>(
-          create: (context) {
-            if (useSupabase) {
-              return EdgeFunctionRecipeDataSource(Supabase.instance.client);
-            }
-            return MealDbRecipeDataSource(context.read<http.Client>());
-          },
-        ),
-        RepositoryProvider<RecipeRepository>(
-          create: (context) {
-            final authRepository = context.read<AuthRepository>();
-            return RecipeRepositoryImpl(
-              CachedRecipeRemoteDataSource(
-                context.read<RecipeRemoteDataSource>(),
-                userScope: () =>
-                    authRepository.currentUser?.id ?? 'signed_out',
-              ),
+            final repo = context.read<AuthRepository>();
+            return AuthCubit(
+              signIn: SignIn(repo),
+              signUp: SignUp(repo),
+              signOut: SignOut(repo),
+              sendPasswordResetEmail: SendPasswordResetEmail(repo),
+              updatePassword: UpdatePassword(repo),
             );
           },
-        ),
-      ],
-      child: BlocProvider<AuthCubit>(
-        create: (context) {
-          final repo = context.read<AuthRepository>();
-          return AuthCubit(
-            signIn: SignIn(repo),
-            signUp: SignUp(repo),
-            signOut: SignOut(repo),
-            sendPasswordResetEmail: SendPasswordResetEmail(repo),
-            updatePassword: UpdatePassword(repo),
-          );
-        },
-        child: Builder(
-          builder: (context) {
-            // A restored Supabase session skips the login screen.
-            final signedIn =
-                context.read<AuthRepository>().currentUser != null;
+          child: BlocBuilder<AppThemeCubit, AppPalette>(
+            builder: (context, palette) {
+              AppColors.usePalette(palette);
+              // A restored Supabase session skips the login screen.
+              final signedIn =
+                  context.read<AuthRepository>().currentUser != null;
 
-            return MaterialApp(
-              navigatorKey: _navigatorKey,
-              title: 'Recipe Bhai',
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.light,
-              initialRoute: _recoveryRouteActive
-                  ? AppRoutes.resetPassword
-                  : signedIn
-                      ? AppRoutes.ingredients
-                      : AppRoutes.auth,
-              routes: {
-                AppRoutes.auth: (context) => AuthPage(
-                      onAuthenticated: () => Navigator.of(context)
-                          .pushReplacementNamed(AppRoutes.ingredients),
-                    ),
-                AppRoutes.resetPassword: (context) => ResetPasswordPage(
-                      onContinue: () {
-                        _recoveryRouteActive = false;
-                        _navigatorKey.currentState?.pushNamedAndRemoveUntil(
-                          AppRoutes.ingredients,
-                          (route) => false,
-                        );
-                      },
-                    ),
-                AppRoutes.ingredients: (context) =>
-                    BlocProvider<IngredientSelectionCubit>(
-                      create: (context) => IngredientSelectionCubit(
-                        GetIngredients(context.read<IngredientRepository>()),
-                      )..load(),
-                      child: IngredientSelectionPage(
-                        onGenerate: (ingredients) =>
-                            _openLiveResults(context, ingredients),
-                        onOpenHistory: () => _openHistory(context),
-                        onOpenChat: () => _openChat(context),
-                        onLogout: () async {
-                          await context.read<AuthCubit>().signOut();
-                          if (!context.mounted) return;
-                          Navigator.of(context).pushNamedAndRemoveUntil(
+              return MaterialApp(
+                navigatorKey: _navigatorKey,
+                title: 'Recipe Bhai',
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.light,
+                initialRoute: _recoveryRouteActive
+                    ? AppRoutes.resetPassword
+                    : signedIn
+                        ? AppRoutes.ingredients
+                        : AppRoutes.auth,
+                routes: {
+                  AppRoutes.auth: (context) => AuthPage(
+                        onAuthenticated: () => Navigator.of(context)
+                            .pushReplacementNamed(AppRoutes.ingredients),
+                      ),
+                  AppRoutes.resetPassword: (context) => ResetPasswordPage(
+                        onContinue: () {
+                          _recoveryRouteActive = false;
+                          _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+                            AppRoutes.ingredients,
+                            (route) => false,
+                          );
+                        },
+                      ),
+                  AppRoutes.settings: (context) => SettingsPage(
+                        onSignedOut: () {
+                          _navigatorKey.currentState?.pushNamedAndRemoveUntil(
                             AppRoutes.auth,
                             (route) => false,
                           );
                         },
                       ),
-                    ),
-              },
-            );
-          },
+                  AppRoutes.ingredients: (context) =>
+                      BlocProvider<IngredientSelectionCubit>(
+                        create: (context) => IngredientSelectionCubit(
+                          GetIngredients(context.read<IngredientRepository>()),
+                        )..load(),
+                        child: IngredientSelectionPage(
+                          onGenerate: (ingredients) =>
+                              _openLiveResults(context, ingredients),
+                          onOpenHistory: () => _openHistory(context),
+                          onOpenChat: () => _openChat(context),
+                          onOpenSettings: () => Navigator.of(context)
+                              .pushNamed(AppRoutes.settings),
+                        ),
+                      ),
+                },
+              );
+            },
+          ),
         ),
       ),
     );

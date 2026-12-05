@@ -16,8 +16,9 @@ class RecipeImage extends StatelessWidget {
 
     final link = url;
     if (link == null) {
-      return placeholder(const Icon(Icons.restaurant_rounded,
-          size: 40, color: AppColors.muted));
+      return placeholder(
+        Icon(Icons.restaurant_rounded, size: 40, color: AppColors.muted),
+      );
     }
     final cacheWidth = (MediaQuery.sizeOf(context).width *
             MediaQuery.devicePixelRatioOf(context))
@@ -34,18 +35,23 @@ class RecipeImage extends StatelessWidget {
       gaplessPlayback: true,
       loadingBuilder: (context, child, progress) => progress == null
           ? child
-          : placeholder(const SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                color: AppColors.primary,
+          : placeholder(
+              SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: AppColors.primary,
+                ),
               ),
-            )),
-      errorBuilder: (_, __, ___) => placeholder(const Icon(
+            ),
+      errorBuilder: (_, __, ___) => placeholder(
+        Icon(
           Icons.broken_image_outlined,
           size: 36,
-          color: AppColors.muted)),
+          color: AppColors.muted,
+        ),
+      ),
     );
   }
 }
@@ -74,7 +80,7 @@ class RecipeCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: AppColors.outline, width: 1.5),
+        side: BorderSide(color: AppColors.outline, width: 1.5),
       ),
       child: InkWell(
         onTap: onTap,

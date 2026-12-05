@@ -82,8 +82,13 @@ cp supabase/.env.example supabase/.env     # fill in the keys you have
 supabase link --project-ref YOUR-PROJECT-REF
 supabase secrets set --env-file supabase/.env
 supabase functions deploy find-recipes
+supabase functions deploy chef-chat
+supabase functions deploy delete-account
 ```
-That is it. Every user of the app now gets recipes through your keys.
+The account-deletion function keeps the service-role key on Supabase and removes
+files in the user's `recipe-images/<user-id>/` folder before deleting their
+account. Deploy it with JWT verification enabled. Every user of the app now gets
+recipes through your keys.
 No user ever types or sees a key.
 
 Why not paste the key into Dart code? Anything inside an APK/IPA can be

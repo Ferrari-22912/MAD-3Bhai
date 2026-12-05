@@ -95,7 +95,7 @@ class IngredientTile extends StatelessWidget {
                           color: Colors.white,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.check_rounded,
                           size: 14,
                           color: AppColors.primary,

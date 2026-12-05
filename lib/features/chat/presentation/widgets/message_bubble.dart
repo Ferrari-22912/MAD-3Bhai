@@ -49,7 +49,7 @@ class MessageBubble extends StatelessWidget {
                   )
                 : SelectableText(
                     message.text,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: AppColors.ink, fontSize: 15, height: 1.4),
                   ),
           ),
@@ -105,7 +105,7 @@ class _TypingBubbleState extends State<TypingBubble>
                           0.7 *
                               ((_controller.value * 3 - i).clamp(0.0, 1.0) *
                                   (1 - (_controller.value * 3 - i - 1).clamp(0.0, 1.0))),
-                      child: const CircleAvatar(
+                      child: CircleAvatar(
                           radius: 4, backgroundColor: AppColors.primary),
                     ),
                   ),

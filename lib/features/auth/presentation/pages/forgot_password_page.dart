@@ -150,7 +150,7 @@ class _AuthFlowScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: DecoratedBox(
-          decoration: const BoxDecoration(gradient: AppColors.brandGradient),
+          decoration: BoxDecoration(gradient: AppColors.brandGradient),
           child: SafeArea(
             child: Column(
               children: [

@@ -64,6 +64,29 @@ void main() {
     expect(remote.calls, 1);
   });
 
+  test('clearCache removes recipe results but leaves other preferences', () async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString('recipe_results_v1_one', 'one');
+    await preferences.setString('recipe_results_v1_two', 'two');
+    await preferences.setString('history_v1_user', 'history');
+    await preferences.setString('chat_v1_user', 'chat');
+    await preferences.setString('recipe_bhai_theme_palette_v1', 'forest');
+    await preferences.setString('unrelated_preference', 'keep');
+
+    final removed = await CachedRecipeRemoteDataSource.clearCache();
+
+    expect(removed, 2);
+    expect(
+      preferences.getKeys(),
+      {
+        'history_v1_user',
+        'chat_v1_user',
+        'recipe_bhai_theme_palette_v1',
+        'unrelated_preference',
+      },
+    );
+  });
+
   test('cache entries are isolated by user scope', () async {
     final remote = _CountingRecipeSource();
     var scope = 'user-a';

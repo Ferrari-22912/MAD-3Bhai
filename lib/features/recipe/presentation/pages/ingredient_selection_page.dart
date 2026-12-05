@@ -12,41 +12,16 @@ class IngredientSelectionPage extends StatelessWidget {
   const IngredientSelectionPage({
     super.key,
     required this.onGenerate,
-    required this.onLogout,
     required this.onOpenHistory,
     required this.onOpenChat,
+    required this.onOpenSettings,
   });
 
   /// Receives the selected ingredients.
   final ValueChanged<List<Ingredient>> onGenerate;
-
-  /// Called after the user confirms logging out.
-  final VoidCallback onLogout;
   final VoidCallback onOpenHistory;
   final VoidCallback onOpenChat;
-
-  Future<void> _confirmLogout(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text('You will need to sign in again to find recipes.'),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-            child: const Text('Log out'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true) onLogout();
-  }
+  final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -70,9 +45,9 @@ class IngredientSelectionPage extends StatelessWidget {
               _Header(
                 selectedCount: state.selectedCount,
                 onClear: cubit.clearSelection,
-                onLogout: () => _confirmLogout(context),
                 onOpenHistory: onOpenHistory,
                 onOpenChat: onOpenChat,
+                onOpenSettings: onOpenSettings,
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
@@ -109,16 +84,16 @@ class _Header extends StatelessWidget {
   const _Header({
     required this.selectedCount,
     required this.onClear,
-    required this.onLogout,
     required this.onOpenHistory,
     required this.onOpenChat,
+    required this.onOpenSettings,
   });
 
   final int selectedCount;
   final VoidCallback onClear;
-  final VoidCallback onLogout;
   final VoidCallback onOpenHistory;
   final VoidCallback onOpenChat;
+  final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +103,7 @@ class _Header extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(24, topInset + 8, 24, 20),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: AppColors.brandGradient,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
@@ -163,9 +138,9 @@ class _Header extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               _HeaderAction(
-                icon: Icons.logout_rounded,
-                tooltip: 'Log out',
-                onPressed: onLogout,
+                icon: Icons.settings_outlined,
+                tooltip: 'Settings',
+                onPressed: onOpenSettings,
               ),
             ],
           ),
@@ -241,7 +216,7 @@ class _Body extends StatelessWidget {
           children: [
             SizedBox(
               height: MediaQuery.sizeOf(context).height * 0.55,
-              child: const Center(
+              child: Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               ),
             ),
@@ -259,8 +234,11 @@ class _Body extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.cloud_off_rounded,
-                          size: 48, color: AppColors.muted),
+                      Icon(
+                        Icons.cloud_off_rounded,
+                        size: 48,
+                        color: AppColors.muted,
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         state.errorMessage ?? 'Could not load ingredients.',
@@ -311,7 +289,7 @@ class _IngredientGrid extends StatelessWidget {
         children: [
           SizedBox(
             height: MediaQuery.sizeOf(context).height * 0.55,
-            child: const Center(
+            child: Center(
               child: Text(
                 'No ingredients match your search.',
                 style: TextStyle(color: AppColors.muted),
