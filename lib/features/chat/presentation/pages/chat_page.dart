@@ -64,7 +64,7 @@ class _ChatPageState extends State<ChatPage> {
               child: const Text('Cancel')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.ember),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
             child: const Text('Clear'),
           ),
         ],
@@ -108,7 +108,12 @@ class _ChatPageState extends State<ChatPage> {
                     style: TextStyle(fontSize: 12.5, color: AppColors.ink),
                   ),
                 ),
-              Expanded(child: _buildBody(state)),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () => context.read<ChatCubit>().load(),
+                  child: _buildBody(state),
+                ),
+              ),
               _InputBar(
                 controller: _input,
                 enabled: state.status == ChatStatus.ready && !state.isSending,
@@ -124,30 +129,47 @@ class _ChatPageState extends State<ChatPage> {
   Widget _buildBody(ChatState state) {
     switch (state.status) {
       case ChatStatus.loading:
-        return const Center(
-            child: CircularProgressIndicator(color: AppColors.ember));
-      case ChatStatus.failure:
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.cloud_off_rounded,
-                    size: 48, color: AppColors.muted),
-                const SizedBox(height: 12),
-                Text(state.errorMessage ?? 'Could not load your chat.',
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: () => context.read<ChatCubit>().load(),
-                  style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.ember),
-                  child: const Text('Try again'),
-                ),
-              ],
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.55,
+              child: const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
             ),
-          ),
+          ],
+        );
+      case ChatStatus.failure:
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.55,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.cloud_off_rounded,
+                          size: 48, color: AppColors.muted),
+                      const SizedBox(height: 12),
+                      Text(state.errorMessage ?? 'Could not load your chat.',
+                          textAlign: TextAlign.center),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: () => context.read<ChatCubit>().load(),
+                        style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.primary),
+                        child: const Text('Try again'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         );
       case ChatStatus.ready:
         if (state.messages.isEmpty && !state.isSending) {
@@ -155,6 +177,7 @@ class _ChatPageState extends State<ChatPage> {
         }
         return ListView(
           controller: _scroll,
+          physics: const AlwaysScrollableScrollPhysics(),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           children: [
@@ -198,7 +221,7 @@ class _Header extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Image.asset('assets/images/logo.png',
-                width: 44, height: 44, semanticLabel: '3Bhai logo'),
+                width: 44, height: 44, semanticLabel: 'Recipe Bhai logo'),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -241,6 +264,7 @@ class _Welcome extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [

@@ -32,26 +32,32 @@ class RecipeResultsCubit extends Cubit<RecipeResultsState> {
   List<Ingredient> _last = const [];
   int _requestId = 0;
 
-  Future<void> search(List<Ingredient> ingredients) async {
+  Future<void> search(
+    List<Ingredient> ingredients, {
+    bool forceRefresh = false,
+  }) async {
     _last = ingredients;
     final id = ++_requestId;
     emit(const RecipeResultsState());
     try {
-      final result = await _findRecipes(ingredients);
-      if (id != _requestId) return;
+      final result = await _findRecipes(
+        ingredients,
+        forceRefresh: forceRefresh,
+      );
+      if (isClosed || id != _requestId) return;
       emit(RecipeResultsState(
         status: RecipeSearchStatus.loaded,
         recipes: result.recipes,
         sourceName: result.sourceName,
       ));
     } on Failure catch (e) {
-      if (id != _requestId) return;
+      if (isClosed || id != _requestId) return;
       emit(RecipeResultsState(
         status: RecipeSearchStatus.failure,
         errorMessage: e.message,
       ));
     } catch (_) {
-      if (id != _requestId) return;
+      if (isClosed || id != _requestId) return;
       emit(const RecipeResultsState(
         status: RecipeSearchStatus.failure,
         errorMessage: 'Something went wrong while finding recipes.',
@@ -59,7 +65,7 @@ class RecipeResultsCubit extends Cubit<RecipeResultsState> {
     }
   }
 
-  Future<void> retry() => search(_last);
+  Future<void> retry() => search(_last, forceRefresh: true);
 
   /// Shows a saved history entry without calling any API.
   void showSaved(SearchRecord record) {

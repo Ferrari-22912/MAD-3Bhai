@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:three_bhai/core/error/failures.dart';
 import 'package:three_bhai/features/recipe/data/models/recipe_model.dart';
@@ -21,7 +23,8 @@ class SupabaseHistoryRepository implements HistoryRepository {
           .from(_table)
           .select()
           .order('created_at', ascending: false)
-          .limit(50);
+          .limit(50)
+          .timeout(const Duration(seconds: 15));
       return rows.map<SearchRecord>(SearchRecordModel.fromRow).toList();
     } on PostgrestException {
       throw const ServerFailure('Could not load your history.');

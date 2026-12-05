@@ -34,7 +34,10 @@ class MealDbRecipeDataSource implements RecipeRemoteDataSource {
   };
 
   @override
-  Future<RecipeSearchResult> findRecipes(List<Ingredient> ingredients) async {
+  Future<RecipeSearchResult> findRecipes(
+    List<Ingredient> ingredients, {
+    bool forceRefresh = false,
+  }) async {
     const sourceName = 'TheMealDB';
     if (ingredients.isEmpty) {
       return const RecipeSearchResult(recipes: [], sourceName: sourceName);

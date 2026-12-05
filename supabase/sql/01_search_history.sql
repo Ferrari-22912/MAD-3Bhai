@@ -1,4 +1,4 @@
--- 3Bhai  |  STEP 1 of 2  |  Per-user recipe history
+-- Recipe Bhai  |  STEP 1 of 2  |  Per-user recipe history
 -- Supabase dashboard > SQL Editor > New query > paste this whole file > Run.
 -- Safe to run more than once.
 

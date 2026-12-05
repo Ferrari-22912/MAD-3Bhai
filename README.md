@@ -1,10 +1,15 @@
-# 3Bhai
+# Recipe Bhai
 
 Three brothers. One kitchen. Zero food waste.
 Flutter (Android + iOS), Clean Architecture, Supabase backend.
 
+The app's visible name is Recipe Bhai. The internal Dart package name and
+Android/iOS application identifiers stay unchanged so existing builds and
+installations remain compatible.
+
 > Full step-by-step guide (USB debugging, APK, iOS): see **HOW_TO_RUN.md**.
 > Supabase + Gemini setup and a map of every file: see **SETUP_SUPABASE_GEMINI.md**.
+> Configure authentication email through Brevo: see **SUPABASE_BREVO_SMTP.md**.
 > Database scripts to paste into Supabase: see **supabase/sql/**.
 
 ## Deploy the web app to Vercel
@@ -30,12 +35,14 @@ Redirect URLs (for local browser testing you can allow `http://localhost:*/**`).
 Web signup redirects to the current site origin; native builds use the Supabase
 Site URL.
 
-The web build uses Flutter `3.44.0` by default (the minimum version required by the locked packages). To test the same output
-locally after installing Flutter:
+The web build uses Flutter `3.44.0` by default (the minimum version required by the locked packages). Vercel runs the Flutter test suite before building. The build generates a versioned service worker that precaches the web app shell and refreshes its cache when the built files change. Recipe searches are cached for 24 hours in local app/browser storage; a pull-down refresh bypasses that cache, and a recent cached result is available as a fallback during a temporary network/service failure.
+
+To test the same output locally after installing Flutter:
 
 ```bash
 flutter pub get
 flutter build web --release
+node scripts/prepare_web_cache.mjs
 ```
 
 ## Quick start (demo mode, no accounts needed)
@@ -92,7 +99,7 @@ The URL and anon key are public by design; the data is protected by RLS.
 `env/dev.json` is git-ignored.
 
 ## Chef Bhai chat
-Every user has a private chat thread with an AI cooking assistant. It is limited to cooking, food and 3Bhai topics (two-stage check on the server), see SETUP_SUPABASE_GEMINI.md section 8.
+Every user has a private chat thread with an AI cooking assistant. It is limited to cooking, food and Recipe Bhai topics (two-stage check on the server), see SETUP_SUPABASE_GEMINI.md section 8.
 
 ## How privacy works
 

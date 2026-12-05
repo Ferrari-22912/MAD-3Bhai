@@ -1,4 +1,4 @@
-# Supabase + Gemini setup for 3Bhai
+# Supabase + Gemini setup for Recipe Bhai
 
 Do this once as the developer. After it, every user can sign up, search recipes
 and chat with Chef Bhai, each with their own private data, and nobody ever
@@ -76,7 +76,7 @@ Without `env/dev.json` the app runs in demo mode (a banner says so).
 - Keys live only in Edge Function secrets, never in the app.
 
 ## 8. How Chef Bhai stays on topic
-1. A small classifier call decides if the message is about cooking, food or 3Bhai. If not, Gemini's chat model is never called and a fixed polite refusal is returned.
+1. A small classifier call decides if the message is about cooking, food or Recipe Bhai. If not, Gemini's chat model is never called and a fixed polite refusal is returned.
 2. The answering call has a locked system instruction and must also confirm `onTopic`; otherwise its text is discarded.
 3. Off-topic turns are never reused as context, so users cannot "train" the chat off course.
 4. Limits: 500 characters per message, 10 messages a minute, 150 a day per user.

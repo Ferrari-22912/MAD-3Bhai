@@ -13,15 +13,23 @@ class FindRecipes implements UseCase<RecipeSearchResult, List<Ingredient>> {
   final HistoryRepository _history;
 
   @override
-  Future<RecipeSearchResult> call(List<Ingredient> params) async {
-    final result = await _recipes.findRecipes(params);
+  Future<RecipeSearchResult> call(
+    List<Ingredient> params, {
+    bool forceRefresh = false,
+  }) async {
+    final result = await _recipes.findRecipes(
+      params,
+      forceRefresh: forceRefresh,
+    );
     if (result.recipes.isNotEmpty) {
       try {
-        await _history.save(
-          ingredients: params.map((i) => i.name).toList(),
-          sourceName: result.sourceName,
-          recipes: result.recipes,
-        );
+        await _history
+            .save(
+              ingredients: params.map((i) => i.name).toList(),
+              sourceName: result.sourceName,
+              recipes: result.recipes,
+            )
+            .timeout(const Duration(seconds: 5));
       } catch (_) {
         // History is a convenience; ignore storage errors.
       }

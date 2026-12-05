@@ -1,4 +1,4 @@
-# How to run 3Bhai and build the APK (VS Code + USB debugging)
+# How to run Recipe Bhai and build the APK (VS Code + USB debugging)
 
 ## A. One-time setup on your computer
 1. Install the Flutter SDK (flutter.dev > Install) and add `flutter\bin` to PATH.
@@ -34,8 +34,8 @@ For real accounts, recipes and chat, follow **SETUP_SUPABASE_GEMINI.md** first.
 
 Or in VS Code: pick your phone in the bottom-right device selector, open
 **Run and Debug** (Ctrl+Shift+D), choose a configuration, press **F5**:
-- `3Bhai - demo mode (no Supabase)`: works immediately.
-- `3Bhai - with Supabase (env/dev.json)`: real accounts and private history.
+- `Recipe Bhai - demo mode (no Supabase)`: works immediately.
+- `Recipe Bhai - with Supabase (env/dev.json)`: real accounts and private history.
 
 While running: `r` = hot reload, `R` = hot restart, `q` = quit.
 

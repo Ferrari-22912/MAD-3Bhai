@@ -129,8 +129,6 @@ class _AuthPageState extends State<AuthPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _ModeToggle(isLogin: _isLogin, onChanged: _setMode),
-            const SizedBox(height: 24),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: Text(
@@ -218,6 +216,28 @@ class _AuthPageState extends State<AuthPage> {
               isLoading: isLoading,
               onPressed: _submit,
             ),
+            const SizedBox(height: 12),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  _isLogin
+                      ? 'New to Recipe Bhai? '
+                      : 'Already have an account? ',
+                  style: text.bodyMedium?.copyWith(color: AppColors.muted),
+                ),
+                TextButton(
+                  onPressed: enabled ? () => _setMode(!_isLogin) : null,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    minimumSize: const Size(0, 40),
+                  ),
+                  child: Text(_isLogin ? 'Create account' : 'Log in'),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -251,12 +271,12 @@ class _Brand extends StatelessWidget {
               'assets/images/logo.png',
               width: 112,
               height: 112,
-              semanticLabel: '3Bhai logo: three brothers in chef hats',
+              semanticLabel: 'Recipe Bhai logo: three brothers in chef hats',
             ),
           ),
         ),
         const SizedBox(height: 14),
-        Text('3Bhai', style: text.displaySmall?.copyWith(color: Colors.white)),
+        Text('Recipe Bhai', style: text.displaySmall?.copyWith(color: Colors.white)),
         const SizedBox(height: 4),
         Text(
           'Three brothers. One kitchen. Zero food waste.',
@@ -305,80 +325,4 @@ class _GlowCircle extends StatelessWidget {
           ),
         ),
       );
-}
-
-class _ModeToggle extends StatelessWidget {
-  const _ModeToggle({required this.isLogin, required this.onChanged});
-
-  final bool isLogin;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.outline),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _ToggleItem(
-              label: 'Log in',
-              selected: isLogin,
-              onTap: () => onChanged(true),
-            ),
-          ),
-          Expanded(
-            child: _ToggleItem(
-              label: 'Sign up',
-              selected: !isLogin,
-              onTap: () => onChanged(false),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ToggleItem extends StatelessWidget {
-  const _ToggleItem({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: selected ? AppColors.brandGradient : null,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: AnimatedDefaultTextStyle(
-          duration: const Duration(milliseconds: 250),
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: selected ? Colors.white : AppColors.muted,
-          ),
-          child: Text(label),
-        ),
-      ),
-    );
-  }
 }

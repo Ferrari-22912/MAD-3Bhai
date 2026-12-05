@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:three_bhai/core/error/failures.dart';
 import 'package:three_bhai/features/chat/domain/entities/chat_message.dart';
@@ -19,8 +21,11 @@ class SupabaseChatRepository implements ChatRepository {
           .from(_table)
           .select('id, role, content, on_topic, created_at')
           .order('created_at', ascending: false)
-          .limit(100);
+          .limit(100)
+          .timeout(const Duration(seconds: 20));
       return rows.reversed.map<ChatMessage>(_fromRow).toList();
+    } on TimeoutException {
+      throw const NetworkFailure('Chat is taking too long to load. Try again.');
     } on PostgrestException {
       throw const ServerFailure('Could not load your chat.');
     } catch (_) {
@@ -31,10 +36,9 @@ class SupabaseChatRepository implements ChatRepository {
   @override
   Future<ChatMessage> send(String text) async {
     try {
-      final response = await _client.functions.invoke(
-        'chef-chat',
-        body: {'message': text},
-      );
+      final response = await _client.functions
+          .invoke('chef-chat', body: {'message': text})
+          .timeout(const Duration(seconds: 35));
       final data = response.data;
       if (data is! Map<String, dynamic> || data['reply'] is! String) {
         throw const ServerFailure('The chef sent an unexpected reply.');
@@ -50,6 +54,8 @@ class SupabaseChatRepository implements ChatRepository {
       );
     } on Failure {
       rethrow;
+    } on TimeoutException {
+      throw const NetworkFailure('Chef Bhai is taking too long to reply. Try again.');
     } on FunctionException catch (e) {
       switch (e.status) {
         case 401:

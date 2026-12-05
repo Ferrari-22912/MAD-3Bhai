@@ -19,7 +19,9 @@ elif [[ -n "${SUPABASE_URL:-}" || -n "${SUPABASE_ANON_KEY:-}" ]]; then
   echo "Set both SUPABASE_URL and SUPABASE_ANON_KEY in Vercel, or unset both to deploy in demo mode." >&2
   exit 1
 else
-  echo "Building 3Bhai in demo mode (Supabase environment variables are not set)."
+  echo "Building Recipe Bhai in demo mode (Supabase environment variables are not set)."
 fi
 
+flutter test --no-pub
 flutter "${build_args[@]}"
+node scripts/prepare_web_cache.mjs

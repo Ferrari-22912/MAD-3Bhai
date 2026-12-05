@@ -9,6 +9,9 @@ class RecipeRepositoryImpl implements RecipeRepository {
   final RecipeRemoteDataSource _remote;
 
   @override
-  Future<RecipeSearchResult> findRecipes(List<Ingredient> ingredients) =>
-      _remote.findRecipes(ingredients);
+  Future<RecipeSearchResult> findRecipes(
+    List<Ingredient> ingredients, {
+    bool forceRefresh = false,
+  }) =>
+      _remote.findRecipes(ingredients, forceRefresh: forceRefresh);
 }
