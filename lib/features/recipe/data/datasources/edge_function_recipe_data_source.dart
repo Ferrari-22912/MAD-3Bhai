@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:three_bhai/core/error/edge_function_error_message.dart';
 import 'package:three_bhai/core/error/failures.dart';
 import 'package:three_bhai/features/recipe/data/datasources/recipe_remote_data_source.dart';
 import 'package:three_bhai/features/recipe/data/models/recipe_model.dart';
@@ -52,8 +53,9 @@ class EdgeFunctionRecipeDataSource implements RecipeRemoteDataSource {
             'Your session expired. Please log in again.',
           );
         case 429:
-          throw const Failure(
-            'Too many searches. Wait a minute and try again.',
+          throw Failure(
+            edgeFunctionErrorMessage(e.details) ??
+                'AI is busy right now. Please wait a few seconds and try again.',
           );
         default:
           throw const ServerFailure();

@@ -180,7 +180,7 @@ async function askGroq(
       throw new ChatServiceError(
         429,
         'AI_RATE_LIMIT',
-        'The chef service has reached its usage limit. Please try later.',
+        'AI is busy right now. Please wait a few seconds and try again.',
         retryAfter,
       );
     }
