@@ -45,8 +45,11 @@ and allow these exact redirect destinations:
 
 The login page's **Forgot password?** flow sends an email; opening its link
 lands on a dedicated screen where the user enters and confirms a new password.
-Supabase must be initialized with a valid recovery session before the password
-can be changed. Keep the Reset Password email template's action link based on
+The app captures cold-start app links before Supabase processes the callback and
+also handles recovery markers in the URL. A short-lived local hint covers a
+root-level PKCE callback, but it is only a fallback: Supabase must send a valid
+recovery session and the exact redirect must be allowlisted. Keep the Reset
+Password email template's action link based on
 `{{ .ConfirmationURL }}` so Supabase respects the requested redirect. SMTP
 setup and sender verification are documented in `SUPABASE_BREVO_SMTP.md`.
 
