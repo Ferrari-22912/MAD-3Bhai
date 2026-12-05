@@ -9,11 +9,15 @@ import 'package:three_bhai/features/chat/domain/usecases/chat_usecases.dart';
 import 'package:three_bhai/features/chat/presentation/bloc/chat_cubit.dart';
 
 class _FailingChat implements ChatRepository {
+  int sendCount = 0;
+
   @override
   Future<List<ChatMessage>> loadMessages() async => [];
   @override
-  Future<ChatMessage> send(String text) async =>
-      throw const Failure('Too many messages');
+  Future<ChatMessage> send(String text) async {
+    sendCount++;
+    throw const Failure('Too many messages');
+  }
   @override
   Future<void> clear() async {}
 }
@@ -27,13 +31,20 @@ ChatCubit _cubit(ChatRepository repo) => ChatCubit(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('failed send removes the pending bubble and keeps the text', () async {
-    final cubit = _cubit(_FailingChat());
+  test('failed send keeps the text and re-enables retry', () async {
+    final repo = _FailingChat();
+    final cubit = _cubit(repo);
     await cubit.load();
     await cubit.send('How do I boil eggs?');
+
     expect(cubit.state.messages, isEmpty);
     expect(cubit.state.failedText, 'How do I boil eggs?');
     expect(cubit.state.errorMessage, 'Too many messages');
+    expect(cubit.state.isSending, isFalse);
+
+    await cubit.send('How do I boil eggs?');
+    expect(repo.sendCount, 2);
+    expect(cubit.state.isSending, isFalse);
     await cubit.close();
   });
 

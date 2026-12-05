@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:three_bhai/core/error/edge_function_error_message.dart';
 import 'package:three_bhai/core/error/failures.dart';
 import 'package:three_bhai/features/chat/domain/entities/chat_message.dart';
 import 'package:three_bhai/features/chat/domain/repositories/chat_repository.dart';
@@ -63,8 +64,9 @@ class SupabaseChatRepository implements ChatRepository {
             'Your session expired. Please log in again.',
           );
         case 429:
-          throw const Failure(
-            'You are sending messages too fast. Wait a moment and try again.',
+          throw Failure(
+            edgeFunctionErrorMessage(e.details) ??
+                'AI is busy right now. Please wait a few seconds and try again.',
           );
         case 503:
           throw const Failure(

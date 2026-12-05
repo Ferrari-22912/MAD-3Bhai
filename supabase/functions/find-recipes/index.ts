@@ -26,16 +26,33 @@ type Recipe = {
 };
 
 const MAX_SEARCHES_PER_MINUTE = 10;
+const AI_RATE_LIMIT_MESSAGE =
+  'AI is busy right now. Please wait a few seconds and try again.';
+
+class GroqRateLimitError extends Error {
+  constructor(readonly retryAfter?: string) {
+    super(AI_RATE_LIMIT_MESSAGE);
+    this.name = 'GroqRateLimitError';
+  }
+}
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const reply = (body: unknown, status = 200) =>
+const reply = (
+  body: unknown,
+  status = 200,
+  extraHeaders: Record<string, string> = {},
+) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...cors, 'Content-Type': 'application/json' },
+    headers: {
+      ...cors,
+      'Content-Type': 'application/json',
+      ...extraHeaders,
+    },
   });
 
 function cleanIngredients(input: unknown): string[] {
@@ -214,6 +231,12 @@ async function groqRecipes(
     },
   );
 
+  if (response.status === 429) {
+    const rawRetryAfter = response.headers.get('retry-after');
+    const retryAfter =
+      rawRetryAfter && /^\d+$/.test(rawRetryAfter) ? rawRetryAfter : undefined;
+    throw new GroqRateLimitError(retryAfter);
+  }
   if (!response.ok) throw new Error(`Groq responded ${response.status}`);
   const data = await response.json();
   const content = data?.choices?.[0]?.message?.content;
@@ -332,6 +355,18 @@ Deno.serve(async (req) => {
       const recipes = rank(await groqRecipes(groqKey, model, ingredients));
       if (recipes.length) return reply({ source: 'Groq AI', recipes });
     } catch (e) {
+      if (e instanceof GroqRateLimitError) {
+        const headers: Record<string, string> = {};
+        if (e.retryAfter) headers['Retry-After'] = e.retryAfter;
+        return reply(
+          {
+            error: AI_RATE_LIMIT_MESSAGE,
+            code: 'AI_RATE_LIMIT',
+          },
+          429,
+          headers,
+        );
+      }
       console.error('Groq recipe fallback failed:', e);
       failures++;
     }
