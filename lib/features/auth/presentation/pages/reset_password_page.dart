@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:three_bhai/core/theme/app_colors.dart';
@@ -6,6 +7,7 @@ import 'package:three_bhai/core/widgets/gradient_button.dart';
 import 'package:three_bhai/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:three_bhai/features/auth/presentation/bloc/auth_state.dart';
 import 'package:three_bhai/features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ResetPasswordPage extends StatefulWidget {
   const ResetPasswordPage({super.key, required this.onContinue});
@@ -57,15 +59,24 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                     padding: const EdgeInsets.all(24),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 440),
-                      child: _updated
-                          ? _PasswordUpdated(onContinue: widget.onContinue)
-                          : _PasswordForm(
-                              formKey: _formKey,
-                              password: _password,
-                              confirm: _confirm,
-                              isLoading: isLoading,
-                              onSubmit: _submit,
-                            ),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        transitionBuilder: (child, animation) =>
+                            FadeTransition(opacity: animation, child: child),
+                        child: _updated
+                            ? _PasswordUpdated(
+                                key: const ValueKey('password-updated'),
+                                onContinue: widget.onContinue,
+                              )
+                            : _PasswordForm(
+                                key: const ValueKey('password-form'),
+                                formKey: _formKey,
+                                password: _password,
+                                confirm: _confirm,
+                                isLoading: isLoading,
+                                onSubmit: _submit,
+                              ),
+                      ),
                     ),
                   ),
                 ),
@@ -78,6 +89,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
 class _PasswordForm extends StatelessWidget {
   const _PasswordForm({
+    super.key,
     required this.formKey,
     required this.password,
     required this.confirm,
@@ -148,22 +160,71 @@ class _PasswordForm extends StatelessWidget {
 }
 
 class _PasswordUpdated extends StatelessWidget {
-  const _PasswordUpdated({required this.onContinue});
+  const _PasswordUpdated({super.key, required this.onContinue});
 
   final VoidCallback onContinue;
+
+  Future<void> _openApp(BuildContext context) async {
+    final appUri = Uri(
+      scheme: 'com.threebhai.app',
+      host: 'auth',
+      path: '/open',
+    );
+    try {
+      final opened = await launchUrl(
+        appUri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened && context.mounted) _showAppNotOpened(context);
+    } catch (_) {
+      if (context.mounted) _showAppNotOpened(context);
+    }
+  }
+
+  void _showAppNotOpened(BuildContext context) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Open Recipe Bhai on your device and sign in with your new '
+            'password.',
+          ),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) => _ResetCard(
         icon: Icons.check_circle_outline_rounded,
         title: 'Password updated',
-        subtitle:
-            'Your new password is ready. Continue to your Recipe Bhai account.',
+        subtitle: kIsWeb
+            ? 'Your password is ready. Open the Recipe Bhai app and sign in '
+                'with your new password.'
+            : 'Your new password is ready. Continue to your Recipe Bhai '
+                'account.',
         children: [
-          GradientButton(
-            label: 'Continue to Recipe Bhai',
-            isLoading: false,
-            onPressed: onContinue,
-          ),
+          if (kIsWeb) ...[
+            GradientButton(
+              label: 'Open Recipe Bhai app',
+              icon: Icons.open_in_new_rounded,
+              isLoading: false,
+              onPressed: () {
+                _openApp(context);
+              },
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: onContinue,
+              child: const Text('Continue in this browser instead'),
+            ),
+          ] else
+            GradientButton(
+              label: 'Continue to Recipe Bhai',
+              icon: Icons.arrow_forward_rounded,
+              isLoading: false,
+              onPressed: onContinue,
+            ),
         ],
       );
 }
@@ -201,8 +262,37 @@ class _ResetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(icon, size: 44, color: AppColors.primary),
-          const SizedBox(height: 16),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Image.asset(
+                'assets/images/logo.png',
+                width: 76,
+                height: 76,
+                fit: BoxFit.cover,
+                semanticLabel: 'Recipe Bhai app logo',
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'RECIPE BHAI',
+            textAlign: TextAlign.center,
+            style: textTheme.labelLarge?.copyWith(
+              color: AppColors.primary,
+              letterSpacing: 2.2,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'Three brothers. One kitchen. Zero food waste.',
+            textAlign: TextAlign.center,
+            style: textTheme.bodySmall?.copyWith(color: AppColors.muted),
+          ),
+          const SizedBox(height: 22),
+          Icon(icon, size: 42, color: AppColors.primary),
+          const SizedBox(height: 14),
           Text(
             title,
             textAlign: TextAlign.center,
