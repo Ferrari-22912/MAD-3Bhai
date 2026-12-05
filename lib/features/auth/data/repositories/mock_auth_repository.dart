@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:three_bhai/core/error/failures.dart';
 import 'package:three_bhai/features/auth/domain/entities/auth_user.dart';
 import 'package:three_bhai/features/auth/domain/repositories/auth_repository.dart';
@@ -36,6 +37,21 @@ class MockAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async => _current = null;
+
+  @override
+  Future<void> deleteAccount() async {
+    final userId = _current?.id;
+    if (userId != null) {
+      try {
+        final preferences = await SharedPreferences.getInstance();
+        await preferences.remove('history_v1_$userId');
+        await preferences.remove('chat_v1_$userId');
+      } catch (_) {
+        // Demo data cleanup is best-effort; still forget the local account.
+      }
+    }
+    _current = null;
+  }
 
   @override
   Future<void> sendPasswordResetEmail({required String email}) =>

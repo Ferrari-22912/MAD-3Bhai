@@ -65,7 +65,7 @@ class _Header extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 20),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: AppColors.brandGradient,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
@@ -173,7 +173,7 @@ class _Body extends StatelessWidget {
       case RecipeSearchStatus.loading:
         return _scrollableStatus(
           context,
-          const Column(
+          Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               CircularProgressIndicator(color: AppColors.primary),
@@ -265,7 +265,7 @@ class _Message extends StatelessWidget {
               const SizedBox(height: 6),
               Text(subtitle!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.muted)),
+                  style: TextStyle(color: AppColors.muted)),
             ],
             const SizedBox(height: 16),
             FilledButton(

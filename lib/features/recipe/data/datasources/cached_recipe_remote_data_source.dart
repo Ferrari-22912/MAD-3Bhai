@@ -22,6 +22,19 @@ class CachedRecipeRemoteDataSource implements RecipeRemoteDataSource {
   static const _staleFor = Duration(days: 7);
   static const _maxEntries = 20;
 
+  /// Removes only this app's persisted recipe-result cache.
+  static Future<int> clearCache() async {
+    final preferences = await SharedPreferences.getInstance();
+    final keys = preferences
+        .getKeys()
+        .where((key) => key.startsWith(_prefix))
+        .toList(growable: false);
+    for (final key in keys) {
+      await preferences.remove(key);
+    }
+    return keys.length;
+  }
+
   final RecipeRemoteDataSource _remote;
   final String Function() _userScope;
   Future<SharedPreferences>? _preferences;

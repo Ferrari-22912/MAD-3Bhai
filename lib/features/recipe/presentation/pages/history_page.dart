@@ -46,7 +46,7 @@ class HistoryPage extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 20),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: AppColors.brandGradient,
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
             ),
@@ -113,7 +113,7 @@ class HistoryPage extends StatelessWidget {
                         children: [
                           SizedBox(
                             height: MediaQuery.sizeOf(context).height * 0.55,
-                            child: const Center(
+                            child: Center(
                               child: CircularProgressIndicator(
                                 color: AppColors.primary,
                               ),
@@ -194,7 +194,7 @@ class _HistoryTile extends StatelessWidget {
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: AppColors.outline, width: 1.5),
+        side: BorderSide(color: AppColors.outline, width: 1.5),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -215,7 +215,7 @@ class _HistoryTile extends StatelessWidget {
                   ),
                   Text(
                     timeAgo(record.createdAt),
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: AppColors.muted, fontSize: 12.5),
                   ),
                 ],
@@ -240,7 +240,7 @@ class _HistoryTile extends StatelessWidget {
                     ),
                   if (extra > 0)
                     Text('+$extra more',
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: AppColors.muted, fontSize: 12.5)),
                 ],
               ),
@@ -288,7 +288,7 @@ class _Centered extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(subtitle!,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: AppColors.muted)),
+                          style: TextStyle(color: AppColors.muted)),
                     ],
                     const SizedBox(height: 16),
                     FilledButton(

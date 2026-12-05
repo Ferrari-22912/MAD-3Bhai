@@ -102,7 +102,7 @@ class _ChatPageState extends State<ChatPage> {
                   color: AppColors.outline,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: const Text(
+                  child: Text(
                     'Demo mode: connect Supabase + Gemini for real answers.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12.5, color: AppColors.ink),
@@ -134,7 +134,7 @@ class _ChatPageState extends State<ChatPage> {
           children: [
             SizedBox(
               height: MediaQuery.sizeOf(context).height * 0.55,
-              child: const Center(
+              child: Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               ),
             ),
@@ -152,8 +152,11 @@ class _ChatPageState extends State<ChatPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.cloud_off_rounded,
-                          size: 48, color: AppColors.muted),
+                      Icon(
+                        Icons.cloud_off_rounded,
+                        size: 48,
+                        color: AppColors.muted,
+                      ),
                       const SizedBox(height: 12),
                       Text(state.errorMessage ?? 'Could not load your chat.',
                           textAlign: TextAlign.center),
@@ -203,7 +206,7 @@ class _Header extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 18),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: AppColors.brandGradient,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
@@ -288,7 +291,7 @@ class _Welcome extends StatelessWidget {
                   label: Text(s),
                   onPressed: () => onPick(s),
                   backgroundColor: Colors.white,
-                  side: const BorderSide(color: AppColors.outline, width: 1.5),
+                  side: BorderSide(color: AppColors.outline, width: 1.5),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
                 ),
@@ -346,7 +349,7 @@ class _InputBar extends StatelessWidget {
                   child: Container(
                     width: 54,
                     height: 54,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: AppColors.brandGradient,
                       shape: BoxShape.circle,
                     ),

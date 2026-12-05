@@ -16,6 +16,9 @@ abstract interface class AuthRepository {
 
   Future<void> signOut();
 
+  /// Permanently removes the current account and its server-side user data.
+  Future<void> deleteAccount();
+
   /// Sends a recovery link that returns to the app's password reset screen.
   Future<void> sendPasswordResetEmail({required String email});
 

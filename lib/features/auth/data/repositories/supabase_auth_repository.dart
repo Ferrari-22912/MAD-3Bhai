@@ -82,6 +82,40 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<void> signOut() => _client.auth.signOut();
 
   @override
+  Future<void> deleteAccount() async {
+    try {
+      await _client.functions
+          .invoke('delete-account')
+          .timeout(const Duration(seconds: 30));
+      try {
+        await _client.auth.signOut(scope: SignOutScope.local);
+      } catch (_) {
+        // The server deletion succeeded; local sign-out is best-effort.
+      }
+      try {
+        await PasswordRecoveryIntent.clearPending();
+      } catch (_) {
+        // Do not report a deleted account as failed due to local cleanup.
+      }
+    } on FunctionException catch (e) {
+      if (e.status == 401) {
+        throw const AuthenticationFailure(
+          'Your session expired. Log in again before deleting your account.',
+        );
+      }
+      throw const ServerFailure(
+        'Could not delete your account. Please try again later.',
+      );
+    } on TimeoutException {
+      throw const NetworkFailure('Account deletion timed out. Try again.');
+    } on Failure {
+      rethrow;
+    } catch (_) {
+      throw const NetworkFailure();
+    }
+  }
+
+  @override
   Future<void> sendPasswordResetEmail({required String email}) async {
     await PasswordRecoveryIntent.markPending();
     try {
