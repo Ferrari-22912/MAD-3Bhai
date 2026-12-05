@@ -37,6 +37,7 @@ jobs:
         run: flutter pub get
 
       - name: Build release APK
+        id: build_apk
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
@@ -49,7 +50,17 @@ jobs:
           else
             echo "Supabase repository variables are missing; building the demo-mode APK."
           fi
-          flutter build apk "${build_args[@]}"
+          set -o pipefail
+          flutter build apk "${build_args[@]}" 2>&1 | tee build-apk.log
+
+      - name: Surface APK build diagnostics
+        if: steps.build_apk.outcome == 'failure'
+        run: |
+          if [[ -f build-apk.log ]]; then
+            while IFS= read -r line; do
+              printf '::error title=Flutter APK build::%s\n' "${line//%/%25}"
+            done < <(tail -n 30 build-apk.log)
+          fi
 
       - name: Run Flutter tests
         run: flutter test
