@@ -87,13 +87,10 @@ supabase functions deploy delete-account
 ```
 The account-deletion function keeps the service-role key on Supabase and removes
 files in the user's `recipe-images/<user-id>/` folder before deleting their
-account. Deploy it with JWT verification enabled. Every user of the app now gets
-recipes through your keys.
-No user ever types or sees a key.
-
-Why not paste the key into Dart code? Anything inside an APK/IPA can be
-extracted in minutes, and a leaked shared key means someone else spends your
-quota. Edge Function secrets stay on the server.
+account. Deploy it with JWT verification enabled. The app embeds the public
+Supabase URL and publishable/anon key; Row Level Security protects user data.
+Groq and Spoonacular provider keys stay in Edge Function secrets, never in the
+APK, so users do not need to enter them.
 
 What the function does (`supabase/functions/find-recipes/index.ts`):
 Spoonacular (if configured) -> TheMealDB -> Groq AI fallback.
