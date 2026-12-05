@@ -11,7 +11,7 @@ types an API key.
 | Database scripts (paste into Supabase) | `supabase/sql/01_search_history.sql`, `02_storage_recipe_images.sql`, `03_chat_messages.sql`, `04_verify.sql` |
 | Same scripts as one CLI migration | `supabase/migrations/20260101000000_init.sql` |
 | Recipe engine (Spoonacular, TheMealDB, Gemini fallback) | `supabase/functions/find-recipes/index.ts` |
-| Chef Bhai chat (Gemini, cooking topics only) | `supabase/functions/chef-chat/index.ts` |
+| Chef Bhai chat (Groq model, cooking topics only) | `supabase/functions/chef-chat/index.ts` |
 | Where secret keys go | `supabase/.env.example` (copy to `supabase/.env`) |
 | Function settings | `supabase/config.toml` |
 | App's public Supabase URL + anon key | `env/dev.example.json` (copy to `env/dev.json`) |
@@ -35,6 +35,21 @@ Dashboard > **SQL Editor** > **New query**. Paste each file's whole content and 
 3. `supabase/sql/03_chat_messages.sql`
 4. `supabase/sql/04_verify.sql` (optional; both tables should show `rowsecurity = true`)
 
+### Configure password recovery and email redirects
+In **Authentication > URL Configuration**, set your real website as the Site URL
+and allow these exact redirect destinations:
+
+- `https://YOUR_WEB_DOMAIN/reset-password` for the web app (add the local web
+  URL while developing).
+- `com.threebhai.app://auth/reset-password` for the Android/iOS app.
+
+The login page's **Forgot password?** flow sends an email; opening its link
+lands on a dedicated screen where the user enters and confirms a new password.
+Supabase must be initialized with a valid recovery session before the password
+can be changed. Keep the Reset Password email template's action link based on
+`{{ .ConfirmationURL }}` so Supabase respects the requested redirect. SMTP
+setup and sender verification are documented in `SUPABASE_BREVO_SMTP.md`.
+
 ## 4. Get a Gemini key
 1. Open https://aistudio.google.com/apikey and sign in with a Google account.
 2. **Create API key**, copy it.
@@ -46,7 +61,7 @@ Dashboard > **SQL Editor** > **New query**. Paste each file's whole content and 
 **Option A: Supabase CLI** (install from supabase.com/docs/guides/cli)
 
     copy supabase\.env.example supabase\.env        (Mac/Linux: cp)
-    # edit supabase/.env and paste GEMINI_API_KEY=... (and SPOONACULAR_API_KEY if you have one)
+    # edit supabase/.env and set GEMINI_API_KEY / GROQ_API_KEY (SPOONACULAR_API_KEY is optional)
     supabase login
     supabase link --project-ref YOUR-PROJECT-REF
     supabase secrets set --env-file supabase/.env
@@ -56,7 +71,7 @@ Dashboard > **SQL Editor** > **New query**. Paste each file's whole content and 
 Your project ref is the part of the URL before `.supabase.co`.
 
 **Option B: dashboard only**
-- **Edge Functions > Secrets**: add `GEMINI_API_KEY` (and optionally `SPOONACULAR_API_KEY`, `GEMINI_MODEL`).
+- **Edge Functions > Secrets**: add `GEMINI_API_KEY` (and optionally `SPOONACULAR_API_KEY`, `GEMINI_MODEL`) for recipe search, plus `GROQ_API_KEY` (and optionally `GROQ_MODEL`) for Chef Bhai chat.
 - **Edge Functions > Deploy a new function > Via Editor**: name it exactly `find-recipes`, paste `supabase/functions/find-recipes/index.ts`, Deploy. Repeat with name `chef-chat` and its file. Leave "Verify JWT" on.
 
 ## 6. Give the app the public values
@@ -72,12 +87,12 @@ Without `env/dev.json` the app runs in demo mode (a banner says so).
 - Every user has one private chat thread and their own recipe history, stored with their user id.
 - Row Level Security lets a user read and delete only their own rows.
 - Users cannot insert chat rows at all; only the `chef-chat` function (service role) writes them, so replies cannot be forged.
-- Chat history sent to Gemini is loaded from the database by user id, never taken from the phone.
+- Chat history sent to Groq is loaded from the database by user id, never taken from the phone.
 - Keys live only in Edge Function secrets, never in the app.
 
 ## 8. How Chef Bhai stays on topic
-1. A small classifier call decides if the message is about cooking, food or Recipe Bhai. If not, Gemini's chat model is never called and a fixed polite refusal is returned.
-2. The answering call has a locked system instruction and must also confirm `onTopic`; otherwise its text is discarded.
+1. A small classifier call to Groq decides if the message is about cooking, food or Recipe Bhai. If not, the answering model is not called and a fixed polite refusal is returned.
+2. The answer call has a locked system instruction and must also confirm `onTopic`; otherwise its text is discarded.
 3. Off-topic turns are never reused as context, so users cannot "train" the chat off course.
 4. Limits: 500 characters per message, 10 messages a minute, 150 a day per user.
 
@@ -86,7 +101,7 @@ No AI filter is perfect, but unclear cases are treated as off-topic. To tighten 
 ## 9. Troubleshooting
 | Message in the app | Cause and fix |
 |---|---|
-| "Chef chat is not set up yet" | `GEMINI_API_KEY` secret missing, or `chef-chat` not deployed |
+| Chef chat unavailable | `GROQ_API_KEY` secret missing, provider quota exhausted, or `chef-chat` not deployed |
 | "Your session expired" | Log out and in again |
 | "Confirm your email" | Turn off Confirm email (step 2) or click the email link |
 | Recipes always from TheMealDB | No Spoonacular key set; that is fine |

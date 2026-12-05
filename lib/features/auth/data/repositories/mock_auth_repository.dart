@@ -37,6 +37,18 @@ class MockAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async => _current = null;
 
+  @override
+  Future<void> sendPasswordResetEmail({required String email}) =>
+      Future<void>.error(
+        const Failure('Password reset requires a configured Supabase project.'),
+      );
+
+  @override
+  Future<void> updatePassword({required String password}) =>
+      Future<void>.error(
+        const Failure('Password reset requires a configured Supabase project.'),
+      );
+
   AuthUser _user(String email, String name) => AuthUser(
         id: 'demo-${email.trim().toLowerCase()}',
         email: email.trim(),

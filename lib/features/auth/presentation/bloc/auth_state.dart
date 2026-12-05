@@ -31,3 +31,11 @@ final class AuthFailure extends AuthState {
   @override
   List<Object?> get props => [message];
 }
+
+final class AuthPasswordResetSent extends AuthState {
+  const AuthPasswordResetSent();
+}
+
+final class AuthPasswordUpdated extends AuthState {
+  const AuthPasswordUpdated();
+}

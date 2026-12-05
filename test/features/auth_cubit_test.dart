@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:three_bhai/features/auth/data/repositories/mock_auth_repository.dart';
+import 'package:three_bhai/features/auth/domain/usecases/password_reset.dart';
 import 'package:three_bhai/features/auth/domain/usecases/sign_in.dart';
 import 'package:three_bhai/features/auth/domain/usecases/sign_out.dart';
 import 'package:three_bhai/features/auth/domain/usecases/sign_up.dart';
@@ -13,6 +14,8 @@ void main() {
       signIn: SignIn(repo),
       signUp: SignUp(repo),
       signOut: SignOut(repo),
+      sendPasswordResetEmail: SendPasswordResetEmail(repo),
+      updatePassword: UpdatePassword(repo),
     );
   }
 
@@ -35,6 +38,23 @@ void main() {
     );
     await cubit.signIn(email: 'fail@3bhai.app', password: 'secret123');
     await expectation;
+    await cubit.close();
+  });
+
+  test('password reset in demo mode emits a helpful failure', () async {
+    final cubit = build();
+    final expectation = expectLater(
+      cubit.stream,
+      emitsInOrder([isA<AuthLoading>(), isA<AuthFailure>()]),
+    );
+
+    await cubit.requestPasswordReset(email: 'chef@example.com');
+
+    await expectation;
+    expect(
+      (cubit.state as AuthFailure).message,
+      contains('configured Supabase project'),
+    );
     await cubit.close();
   });
 

@@ -10,6 +10,7 @@ installations remain compatible.
 > Full step-by-step guide (USB debugging, APK, iOS): see **HOW_TO_RUN.md**.
 > Supabase + Gemini setup and a map of every file: see **SETUP_SUPABASE_GEMINI.md**.
 > Configure authentication email through Brevo: see **SUPABASE_BREVO_SMTP.md**.
+> Play Store readiness and handoff checklist: see **PLAY_STORE_READINESS.md**.
 > Database scripts to paste into Supabase: see **supabase/sql/**.
 
 ## Deploy the web app to Vercel
@@ -33,7 +34,10 @@ builds in demo mode. For email confirmation, add your production domain (and
 any preview domains you use) to Supabase Authentication > URL Configuration >
 Redirect URLs (for local browser testing you can allow `http://localhost:*/**`).
 Web signup redirects to the current site origin; native builds use the Supabase
-Site URL.
+Site URL. Password recovery opens the dedicated `/reset-password` page on web
+and `com.threebhai.app://auth/reset-password` on Android/iOS. Add those exact
+callbacks to Supabase Authentication > URL Configuration > Redirect URLs; see
+`SUPABASE_BREVO_SMTP.md` for the SMTP setup and email-template notes.
 
 The web build uses Flutter `3.44.0` by default (the minimum version required by the locked packages). Vercel runs the Flutter test suite before building. The build generates a versioned service worker that precaches the web app shell and refreshes its cache when the built files change. Recipe searches are cached for 24 hours in local app/browser storage; a pull-down refresh bypasses that cache, and a recent cached result is available as a fallback during a temporary network/service failure.
 
@@ -105,7 +109,7 @@ Every user has a private chat thread with an AI cooking assistant. It is limited
 
 | Thing | Where | Protection |
 |---|---|---|
-| Spoonacular / Gemini keys | Edge Function secrets | Never in the app |
+| Spoonacular / Gemini / Groq keys | Edge Function secrets | Never in the app |
 | Who can call the function | Supabase JWT check | Logged-in users only, rate limited |
 | Search history | `search_history` table | RLS: `auth.uid() = user_id` |
 | Chat messages | `chat_messages` table | RLS read/delete own only; only the function can insert |
