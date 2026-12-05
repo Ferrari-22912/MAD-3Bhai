@@ -8,7 +8,7 @@ import 'package:three_bhai/features/recipe/domain/entities/ingredient.dart';
 import 'package:three_bhai/features/recipe/domain/entities/recipe_search_result.dart';
 
 /// Calls the `find-recipes` Edge Function. The function holds the Spoonacular
-/// and Gemini keys, checks the caller's login and rate-limits per user.
+/// and Groq keys, checks the caller's login and rate-limits per user.
 /// The app itself never sees or contains a provider key.
 class EdgeFunctionRecipeDataSource implements RecipeRemoteDataSource {
   EdgeFunctionRecipeDataSource(this._client);

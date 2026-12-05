@@ -26,7 +26,7 @@ If a native folder ever looks broken, run
 `flutter create --org com.threebhai --project-name three_bhai --platforms=android,ios .`
 which only adds missing files and never overwrites `lib/`.
 
-For real accounts, recipes and chat, follow **SETUP_SUPABASE_GEMINI.md** first.
+For real accounts, recipes and chat, follow **SETUP_SUPABASE_GROQ.md** first.
 
 ## D. Run on your phone with USB debugging
     flutter devices
@@ -66,12 +66,14 @@ Open the repository's **Actions** tab, select **Android APK**, and choose
 `recipe-bhai-apk-<commit>` artifact from that run. Artifacts are retained for
 14 days.
 
-To build the APK connected to Supabase, add the repository Actions variables
-`SUPABASE_URL` and `SUPABASE_ANON_KEY` under **Settings > Secrets and variables
-> Actions > Variables**. These are public client configuration values, not
-service-role credentials. If either is unset, the workflow still produces a
-demo-mode APK. The APK uses the Android debug signing configuration and is for
-testing/sharing, not a Google Play release.
+The workflow validates and uses the checked-in public client settings in
+`env/dev.example.json`, so its APK connects to that Supabase project instead of
+building in demo mode. The Supabase URL and publishable/anon key are public
+client values; never put a service-role or Groq key in this file or in the APK.
+The workflow also regenerates the Android launcher icon from the app's logo.
+The APK uses the Android debug signing configuration and is for testing/sharing,
+not a Google Play release. Edge Functions and their server-side Groq secrets
+must be deployed/configured separately; see `SETUP_SUPABASE_GROQ.md`.
 
 ### Install the APK over USB
     adb install -r build/app/outputs/flutter-apk/app-release.apk

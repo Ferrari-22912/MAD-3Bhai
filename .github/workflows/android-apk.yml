@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -36,22 +36,30 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      - name: Build release APK
-        id: build_apk
-        env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      - name: Verify checked-in Supabase build config
         run: |
-          build_args=(--release)
-          if [[ -n "$SUPABASE_URL" && -n "$SUPABASE_ANON_KEY" ]]; then
-            build_args+=("--dart-define=SUPABASE_URL=$SUPABASE_URL")
-            build_args+=("--dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY")
-            echo "Building APK with the configured Supabase project."
-          else
-            echo "Supabase repository variables are missing; building the demo-mode APK."
-          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          config = json.loads(Path('env/dev.example.json').read_text())
+          required = ('SUPABASE_URL', 'SUPABASE_ANON_KEY')
+          missing = [key for key in required if not config.get(key)]
+          if missing:
+              raise SystemExit('Missing required Supabase build values: ' + ', '.join(missing))
+          if not config['SUPABASE_URL'].startswith('https://'):
+              raise SystemExit('SUPABASE_URL must use HTTPS')
+          print('Supabase build config is present; values are not printed.')
+          PY
+
+      - name: Generate launcher icons from the app logo
+        run: dart run flutter_launcher_icons
+
+      - name: Build Supabase-connected release APK
+        id: build_apk
+        run: |
           set -o pipefail
-          flutter build apk "${build_args[@]}" 2>&1 | tee build-apk.log
+          flutter build apk --release --dart-define-from-file=env/dev.example.json 2>&1 | tee build-apk.log
 
       - name: Surface APK build diagnostics
         if: failure() && steps.build_apk.outcome == 'failure'
@@ -67,7 +75,7 @@ jobs:
 
       - name: Upload APK
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: recipe-bhai-apk-${{ github.sha }}
           path: build/app/outputs/flutter-apk/app-release.apk

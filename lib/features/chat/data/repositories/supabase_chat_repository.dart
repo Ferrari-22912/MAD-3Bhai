@@ -6,7 +6,7 @@ import 'package:three_bhai/features/chat/domain/entities/chat_message.dart';
 import 'package:three_bhai/features/chat/domain/repositories/chat_repository.dart';
 
 /// Reads the user's own rows from `chat_messages` (RLS) and sends new messages
-/// through the `chef-chat` Edge Function, which holds the Gemini key and
+/// through the `chef-chat` Edge Function, which holds the Groq key and
 /// enforces the cooking-only rule on the server.
 class SupabaseChatRepository implements ChatRepository {
   SupabaseChatRepository(this._client);
@@ -68,7 +68,7 @@ class SupabaseChatRepository implements ChatRepository {
           );
         case 503:
           throw const Failure(
-            'Chef chat is not set up yet. The developer needs to add the Gemini key.',
+            'Chef chat is not set up yet. The developer needs to add the Groq key.',
           );
         case 502:
           throw const ServerFailure('The chef is busy right now. Try again soon.');

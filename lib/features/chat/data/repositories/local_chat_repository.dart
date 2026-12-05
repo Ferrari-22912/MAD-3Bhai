@@ -5,7 +5,7 @@ import 'package:three_bhai/features/auth/domain/repositories/auth_repository.dar
 import 'package:three_bhai/features/chat/domain/entities/chat_message.dart';
 import 'package:three_bhai/features/chat/domain/repositories/chat_repository.dart';
 
-/// DEMO MODE: no AI is available without Supabase + Gemini, so the assistant
+/// DEMO MODE: no AI is available without Supabase + Groq, so the assistant
 /// explains how to switch it on. Messages are still kept per user on-device.
 class LocalChatRepository implements ChatRepository {
   LocalChatRepository(this._auth);
@@ -17,7 +17,7 @@ class LocalChatRepository implements ChatRepository {
 
   static const _demoReply =
       'Chef chat is in demo mode. To talk to the real Chef Bhai, connect '
-      'Supabase and add your Gemini key (see SETUP_SUPABASE_GEMINI.md). '
+      'Supabase and add your Groq key (see SETUP_SUPABASE_GROQ.md). '
       'Your own private chat will then work here.';
 
   Future<List<Map<String, dynamic>>> _rows() async {

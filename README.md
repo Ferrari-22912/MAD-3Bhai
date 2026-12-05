@@ -8,7 +8,7 @@ Android/iOS application identifiers stay unchanged so existing builds and
 installations remain compatible.
 
 > Build locally or download a CI-built Android APK: see **HOW_TO_RUN.md**.
-> Supabase + Gemini setup and a map of every file: see **SETUP_SUPABASE_GEMINI.md**.
+> Supabase + Groq setup and a map of every file: see **SETUP_SUPABASE_GROQ.md**.
 > Configure authentication email through Brevo: see **SUPABASE_BREVO_SMTP.md**.
 > Play Store readiness and handoff checklist: see **PLAY_STORE_READINESS.md**.
 > Database scripts to paste into Supabase: see **supabase/sql/**.
@@ -96,7 +96,7 @@ extracted in minutes, and a leaked shared key means someone else spends your
 quota. Edge Function secrets stay on the server.
 
 What the function does (`supabase/functions/find-recipes/index.ts`):
-Spoonacular (if you set its key) -> TheMealDB -> Gemini AI fallback.
+Spoonacular (if configured) -> TheMealDB -> Groq AI fallback.
 It also rejects anonymous callers and limits each user to 10 searches a minute.
 
 ### 3. Give the app your PUBLIC project URL and anon key
@@ -108,13 +108,13 @@ The URL and anon key are public by design; the data is protected by RLS.
 `env/dev.json` is git-ignored.
 
 ## Chef Bhai chat
-Every user has a private chat thread with an AI cooking assistant. It is limited to cooking, food and Recipe Bhai topics (two-stage check on the server), see SETUP_SUPABASE_GEMINI.md section 8.
+Every user has a private chat thread with an AI cooking assistant. It is limited to cooking, food and Recipe Bhai topics (two-stage check on the server), see SETUP_SUPABASE_GROQ.md section 8.
 
 ## How privacy works
 
 | Thing | Where | Protection |
 |---|---|---|
-| Spoonacular / Gemini / Groq keys | Edge Function secrets | Never in the app |
+| Spoonacular / Groq keys | Edge Function secrets | Never in the app |
 | Who can call the function | Supabase JWT check | Logged-in users only, rate limited |
 | Search history | `search_history` table | RLS: `auth.uid() = user_id` |
 | Chat messages | `chat_messages` table | RLS read/delete own only; only the function can insert |
