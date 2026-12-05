@@ -28,8 +28,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="com.threebhai.app"
-                    android:host="auth"
-                    android:pathPrefix="/reset-password" />
+                    android:host="auth" />
             </intent-filter>
         </activity>
         <meta-data
