@@ -21,7 +21,8 @@ class SupabaseAuthRepository implements AuthRepository {
   }) async {
     try {
       final res = await _client.auth
-          .signInWithPassword(email: email.trim(), password: password);
+          .signInWithPassword(email: email.trim(), password: password)
+          .timeout(const Duration(seconds: 20));
       final user = res.user;
       if (user == null) throw const AuthenticationFailure();
       return _map(user);
@@ -54,7 +55,7 @@ class SupabaseAuthRepository implements AuthRepository {
         password: password,
         data: {'name': name},
         emailRedirectTo: emailRedirectTo,
-      );
+      ).timeout(const Duration(seconds: 20));
       final user = res.user;
       if (user == null) throw const Failure('Could not create the account.');
       if (res.session == null) {

@@ -41,7 +41,7 @@ class IngredientTile extends StatelessWidget {
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: AppColors.ember.withValues(alpha: 0.35),
+                      color: AppColors.primary.withValues(alpha: 0.35),
                       blurRadius: 16,
                       offset: const Offset(0, 8),
                     ),
@@ -98,7 +98,7 @@ class IngredientTile extends StatelessWidget {
                         child: const Icon(
                           Icons.check_rounded,
                           size: 14,
-                          color: AppColors.ember,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),

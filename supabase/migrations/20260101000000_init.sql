@@ -1,4 +1,4 @@
--- 3Bhai  |  STEP 1 of 2  |  Per-user recipe history
+-- Recipe Bhai  |  STEP 1 of 2  |  Per-user recipe history
 -- Supabase dashboard > SQL Editor > New query > paste this whole file > Run.
 -- Safe to run more than once.
 
@@ -42,7 +42,7 @@ create policy "Users delete own history" on public.search_history
 -- Anonymous (not logged in) visitors get no access at all.
 revoke all on public.search_history from anon;
 grant select, insert, delete on public.search_history to authenticated;
--- 3Bhai  |  STEP 2 of 2  |  Storage bucket "recipe-images"
+-- Recipe Bhai  |  STEP 2 of 2  |  Storage bucket "recipe-images"
 -- Supabase dashboard > SQL Editor > New query > paste this whole file > Run.
 -- Images live in the bucket; only their public https links go in the database.
 -- A user may only upload into a folder named after their own user id.
@@ -74,7 +74,7 @@ create policy "Users delete own recipe images" on storage.objects
   for delete to authenticated
   using (bucket_id = 'recipe-images'
          and (storage.foldername(name))[1] = (select auth.uid())::text);
--- 3Bhai  |  STEP 3 of 3  |  Private chat with "Chef Bhai" (one thread per user)
+-- Recipe Bhai  |  STEP 3 of 3  |  Private chat with "Chef Bhai" (one thread per user)
 -- Supabase dashboard > SQL Editor > New query > paste this whole file > Run.
 -- Safe to run more than once.
 
@@ -83,7 +83,7 @@ create table if not exists public.chat_messages (
   user_id    uuid not null references auth.users (id) on delete cascade,
   role       text not null check (role in ('user', 'assistant')),
   content    text not null check (char_length(content) between 1 and 4000),
-  -- false when the question was outside cooking/food/3Bhai. Such turns are
+  -- false when the question was outside cooking/food/Recipe Bhai. Such turns are
   -- kept for the user to see but never fed back to the AI as context.
   on_topic   boolean not null default true,
   created_at timestamptz not null default now()

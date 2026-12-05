@@ -1,5 +1,5 @@
 name: three_bhai
-description: 3Bhai - generate recipes from the ingredients you already have.
+description: Recipe Bhai - generate recipes from the ingredients you already have.
 publish_to: none
 version: 0.1.0+1
 
@@ -27,12 +27,12 @@ flutter:
   assets:
     - assets/images/
 
-# Regenerates Android + iOS launcher icons from the 3Bhai logo:
+# Regenerates Android + iOS launcher icons from the Recipe Bhai logo:
 #   dart run flutter_launcher_icons
 flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/branding/app_icon.png"
-  adaptive_icon_background: "#FF4E1B"
+  adaptive_icon_background: "#0369A1"
   adaptive_icon_foreground: "assets/branding/app_icon_foreground.png"
   remove_alpha_ios: true

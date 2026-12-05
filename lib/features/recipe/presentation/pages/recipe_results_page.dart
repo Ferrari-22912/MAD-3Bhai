@@ -20,6 +20,10 @@ class RecipeResultsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final results = BlocBuilder<RecipeResultsCubit, RecipeResultsState>(
+      builder: (context, state) => _Body(state: state, total: labels.length),
+    );
+
     return Scaffold(
       body: Column(
         children: [
@@ -27,15 +31,14 @@ class RecipeResultsPage extends StatelessWidget {
             labels: labels,
             title: canSearchAgain ? 'Recipes for you' : 'Saved recipes',
             onBack: () => Navigator.of(context).maybePop(),
-            onRefresh: canSearchAgain
-                ? () => context.read<RecipeResultsCubit>().retry()
-                : null,
           ),
           Expanded(
-            child: BlocBuilder<RecipeResultsCubit, RecipeResultsState>(
-              builder: (context, state) =>
-                  _Body(state: state, total: labels.length),
-            ),
+            child: canSearchAgain
+                ? RefreshIndicator(
+                    onRefresh: () => context.read<RecipeResultsCubit>().retry(),
+                    child: results,
+                  )
+                : results,
           ),
         ],
       ),
@@ -48,13 +51,11 @@ class _Header extends StatelessWidget {
     required this.labels,
     required this.title,
     required this.onBack,
-    required this.onRefresh,
   });
 
   final List<String> labels;
   final String title;
   final VoidCallback onBack;
-  final VoidCallback? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -79,12 +80,6 @@ class _Header extends StatelessWidget {
                 onPressed: onBack,
               ),
               const Spacer(),
-              if (onRefresh != null)
-                _RoundButton(
-                  icon: Icons.refresh_rounded,
-                  tooltip: 'Search again',
-                  onPressed: onRefresh!,
-                ),
             ],
           ),
           Padding(
@@ -176,34 +171,42 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (state.status) {
       case RecipeSearchStatus.loading:
-        return const Center(
-          child: Column(
+        return _scrollableStatus(
+          context,
+          const Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(color: AppColors.ember),
+              CircularProgressIndicator(color: AppColors.primary),
               SizedBox(height: 16),
               Text('Finding recipes...'),
             ],
           ),
         );
       case RecipeSearchStatus.failure:
-        return _Message(
-          icon: Icons.cloud_off_rounded,
-          title: state.errorMessage ?? 'Could not load recipes.',
-          actionLabel: 'Try again',
-          onAction: () => context.read<RecipeResultsCubit>().retry(),
+        return _scrollableStatus(
+          context,
+          _Message(
+            icon: Icons.cloud_off_rounded,
+            title: state.errorMessage ?? 'Could not load recipes.',
+            actionLabel: 'Try again',
+            onAction: () => context.read<RecipeResultsCubit>().retry(),
+          ),
         );
       case RecipeSearchStatus.loaded:
         if (state.recipes.isEmpty) {
-          return _Message(
-            icon: Icons.search_off_rounded,
-            title: 'No recipes matched these ingredients.',
-            subtitle: 'Try selecting fewer or more common ingredients.',
-            actionLabel: 'Go back',
-            onAction: () => Navigator.of(context).maybePop(),
+          return _scrollableStatus(
+            context,
+            _Message(
+              icon: Icons.search_off_rounded,
+              title: 'No recipes matched these ingredients.',
+              subtitle: 'Try selecting fewer or more common ingredients.',
+              actionLabel: 'Go back',
+              onAction: () => Navigator.of(context).maybePop(),
+            ),
           );
         }
         return ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
           itemCount: state.recipes.length,
           separatorBuilder: (_, __) => const SizedBox(height: 16),
@@ -218,6 +221,16 @@ class _Body extends StatelessWidget {
         );
     }
   }
+
+  Widget _scrollableStatus(BuildContext context, Widget child) => ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.55,
+            child: Center(child: child),
+          ),
+        ],
+      );
 }
 
 class _Message extends StatelessWidget {
@@ -257,7 +270,7 @@ class _Message extends StatelessWidget {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: onAction,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.ember),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
               child: Text(actionLabel),
             ),
           ],

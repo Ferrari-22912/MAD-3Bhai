@@ -1,4 +1,4 @@
--- 3Bhai  |  STEP 2 of 2  |  Storage bucket "recipe-images"
+-- Recipe Bhai  |  STEP 2 of 2  |  Storage bucket "recipe-images"
 -- Supabase dashboard > SQL Editor > New query > paste this whole file > Run.
 -- Images live in the bucket; only their public https links go in the database.
 -- A user may only upload into a folder named after their own user id.

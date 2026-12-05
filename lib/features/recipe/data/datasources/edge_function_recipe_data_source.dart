@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:three_bhai/core/error/failures.dart';
 import 'package:three_bhai/features/recipe/data/datasources/recipe_remote_data_source.dart';
@@ -14,12 +16,17 @@ class EdgeFunctionRecipeDataSource implements RecipeRemoteDataSource {
   final SupabaseClient _client;
 
   @override
-  Future<RecipeSearchResult> findRecipes(List<Ingredient> ingredients) async {
+  Future<RecipeSearchResult> findRecipes(
+    List<Ingredient> ingredients, {
+    bool forceRefresh = false,
+  }) async {
     try {
-      final response = await _client.functions.invoke(
-        'find-recipes',
-        body: {'ingredients': ingredients.map((i) => i.name).toList()},
-      );
+      final response = await _client.functions
+          .invoke(
+            'find-recipes',
+            body: {'ingredients': ingredients.map((i) => i.name).toList()},
+          )
+          .timeout(const Duration(seconds: 30));
       final data = response.data;
       if (data is! Map<String, dynamic>) {
         throw const ServerFailure('The recipe service sent an unexpected reply.');
@@ -36,6 +43,8 @@ class EdgeFunctionRecipeDataSource implements RecipeRemoteDataSource {
       );
     } on Failure {
       rethrow;
+    } on TimeoutException {
+      throw const NetworkFailure('The recipe service took too long. Try again.');
     } on FunctionException catch (e) {
       switch (e.status) {
         case 401:

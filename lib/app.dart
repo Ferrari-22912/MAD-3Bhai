@@ -18,6 +18,7 @@ import 'package:three_bhai/features/chat/domain/repositories/chat_repository.dar
 import 'package:three_bhai/features/chat/domain/usecases/chat_usecases.dart';
 import 'package:three_bhai/features/chat/presentation/bloc/chat_cubit.dart';
 import 'package:three_bhai/features/chat/presentation/pages/chat_page.dart';
+import 'package:three_bhai/features/recipe/data/datasources/cached_recipe_remote_data_source.dart';
 import 'package:three_bhai/features/recipe/data/datasources/edge_function_recipe_data_source.dart';
 import 'package:three_bhai/features/recipe/data/datasources/meal_db_recipe_data_source.dart';
 import 'package:three_bhai/features/recipe/data/datasources/recipe_remote_data_source.dart';
@@ -94,8 +95,16 @@ class ThreeBhaiApp extends StatelessWidget {
           },
         ),
         RepositoryProvider<RecipeRepository>(
-          create: (context) =>
-              RecipeRepositoryImpl(context.read<RecipeRemoteDataSource>()),
+          create: (context) {
+            final authRepository = context.read<AuthRepository>();
+            return RecipeRepositoryImpl(
+              CachedRecipeRemoteDataSource(
+                context.read<RecipeRemoteDataSource>(),
+                userScope: () =>
+                    authRepository.currentUser?.id ?? 'signed_out',
+              ),
+            );
+          },
         ),
       ],
       child: BlocProvider<AuthCubit>(
@@ -114,7 +123,7 @@ class ThreeBhaiApp extends StatelessWidget {
                 context.read<AuthRepository>().currentUser != null;
 
             return MaterialApp(
-              title: '3Bhai',
+              title: 'Recipe Bhai',
               debugShowCheckedModeBanner: false,
               theme: AppTheme.light,
               initialRoute: signedIn ? AppRoutes.ingredients : AppRoutes.auth,

@@ -3,5 +3,8 @@ import 'package:three_bhai/features/recipe/domain/entities/recipe_search_result.
 
 abstract interface class RecipeRepository {
   /// Throws a [Failure] on network or server errors.
-  Future<RecipeSearchResult> findRecipes(List<Ingredient> ingredients);
+  Future<RecipeSearchResult> findRecipes(
+    List<Ingredient> ingredients, {
+    bool forceRefresh = false,
+  });
 }

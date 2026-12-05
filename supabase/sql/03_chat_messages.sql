@@ -1,4 +1,4 @@
--- 3Bhai  |  STEP 3 of 3  |  Private chat with "Chef Bhai" (one thread per user)
+-- Recipe Bhai  |  STEP 3 of 3  |  Private chat with "Chef Bhai" (one thread per user)
 -- Supabase dashboard > SQL Editor > New query > paste this whole file > Run.
 -- Safe to run more than once.
 
@@ -7,7 +7,7 @@ create table if not exists public.chat_messages (
   user_id    uuid not null references auth.users (id) on delete cascade,
   role       text not null check (role in ('user', 'assistant')),
   content    text not null check (char_length(content) between 1 and 4000),
-  -- false when the question was outside cooking/food/3Bhai. Such turns are
+  -- false when the question was outside cooking/food/Recipe Bhai. Such turns are
   -- kept for the user to see but never fed back to the AI as context.
   on_topic   boolean not null default true,
   created_at timestamptz not null default now()

@@ -19,10 +19,19 @@ class RecipeImage extends StatelessWidget {
       return placeholder(const Icon(Icons.restaurant_rounded,
           size: 40, color: AppColors.muted));
     }
+    final cacheWidth = (MediaQuery.sizeOf(context).width *
+            MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(1, 1200)
+        .toInt();
+
     return Image.network(
       link,
       fit: BoxFit.cover,
       width: double.infinity,
+      cacheWidth: cacheWidth,
+      filterQuality: FilterQuality.low,
+      gaplessPlayback: true,
       loadingBuilder: (context, child, progress) => progress == null
           ? child
           : placeholder(const SizedBox(
@@ -30,7 +39,7 @@ class RecipeImage extends StatelessWidget {
               height: 28,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: AppColors.ember,
+                color: AppColors.primary,
               ),
             )),
       errorBuilder: (_, __, ___) => placeholder(const Icon(

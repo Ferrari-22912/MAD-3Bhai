@@ -26,7 +26,7 @@ class HistoryPage extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.ember),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
             child: const Text('Clear'),
           ),
         ],
@@ -102,13 +102,25 @@ class HistoryPage extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: BlocBuilder<HistoryCubit, HistoryState>(
-              builder: (context, state) {
-                switch (state.status) {
-                  case HistoryStatus.loading:
-                    return const Center(
-                      child: CircularProgressIndicator(color: AppColors.ember),
-                    );
+            child: RefreshIndicator(
+              onRefresh: () => context.read<HistoryCubit>().load(),
+              child: BlocBuilder<HistoryCubit, HistoryState>(
+                builder: (context, state) {
+                  switch (state.status) {
+                    case HistoryStatus.loading:
+                      return ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          SizedBox(
+                            height: MediaQuery.sizeOf(context).height * 0.55,
+                            child: const Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
                   case HistoryStatus.failure:
                     return _Centered(
                       icon: Icons.cloud_off_rounded,
@@ -128,6 +140,7 @@ class HistoryPage extends StatelessWidget {
                       );
                     }
                     return ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
                       itemCount: state.records.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 12),
@@ -142,7 +155,7 @@ class HistoryPage extends StatelessWidget {
                             alignment: Alignment.centerRight,
                             padding: const EdgeInsets.only(right: 24),
                             decoration: BoxDecoration(
-                              color: AppColors.ember,
+                              color: AppColors.primary,
                               borderRadius: BorderRadius.circular(22),
                             ),
                             child: const Icon(Icons.delete_outline_rounded,
@@ -155,8 +168,9 @@ class HistoryPage extends StatelessWidget {
                         );
                       },
                     );
-                }
-              },
+                  }
+                },
+              ),
             ),
           ),
         ],
@@ -254,32 +268,41 @@ class _Centered extends StatelessWidget {
   final VoidCallback onAction;
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 48, color: AppColors.muted),
-              const SizedBox(height: 12),
-              Text(title,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
-              if (subtitle != null) ...[
-                const SizedBox(height: 6),
-                Text(subtitle!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.muted)),
-              ],
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: onAction,
-                style:
-                    FilledButton.styleFrom(backgroundColor: AppColors.ember),
-                child: Text(actionLabel),
+  Widget build(BuildContext context) => ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.55,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 48, color: AppColors.muted),
+                    const SizedBox(height: 12),
+                    Text(title,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 6),
+                      Text(subtitle!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: AppColors.muted)),
+                    ],
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: onAction,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                      ),
+                      child: Text(actionLabel),
+                    ),
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       );
 }

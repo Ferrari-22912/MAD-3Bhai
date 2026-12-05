@@ -41,6 +41,7 @@ class AuthCubit extends Cubit<AuthState> {
     } catch (_) {
       // Local session is cleared regardless.
     }
+    if (isClosed) return;
     emit(const AuthInitial());
   }
 
@@ -48,10 +49,14 @@ class AuthCubit extends Cubit<AuthState> {
     if (state is AuthLoading) return;
     emit(const AuthLoading());
     try {
-      emit(AuthSuccess(await action()));
+      final user = await action();
+      if (isClosed) return;
+      emit(AuthSuccess(user));
     } on Failure catch (e) {
+      if (isClosed) return;
       emit(AuthFailure(e.message));
     } catch (_) {
+      if (isClosed) return;
       emit(const AuthFailure('Something went wrong. Please try again.'));
     }
   }

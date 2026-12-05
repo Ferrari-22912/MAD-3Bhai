@@ -5,8 +5,8 @@ import 'package:three_bhai/core/theme/app_colors.dart';
 abstract final class AppTheme {
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.ember,
-      primary: AppColors.ember,
+      seedColor: AppColors.primary,
+      primary: AppColors.primary,
       surface: AppColors.surface,
       error: AppColors.error,
     );
@@ -26,7 +26,7 @@ abstract final class AppTheme {
         suffixIconColor: AppColors.muted,
         border: _border(AppColors.outline),
         enabledBorder: _border(AppColors.outline),
-        focusedBorder: _border(AppColors.ember, width: 2),
+        focusedBorder: _border(AppColors.primary, width: 2),
         errorBorder: _border(AppColors.error),
         focusedErrorBorder: _border(AppColors.error, width: 2),
       ),

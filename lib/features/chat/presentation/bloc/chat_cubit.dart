@@ -60,17 +60,20 @@ class ChatCubit extends Cubit<ChatState> {
   final LoadChat _load;
   final SendChatMessage _send;
   final ClearChat _clear;
+  int _loadRequestId = 0;
 
   Future<void> load() async {
+    final requestId = ++_loadRequestId;
     emit(const ChatState());
     try {
-      emit(ChatState(
-        status: ChatStatus.ready,
-        messages: await _load(const NoParams()),
-      ));
+      final messages = await _load(const NoParams());
+      if (isClosed || requestId != _loadRequestId) return;
+      emit(ChatState(status: ChatStatus.ready, messages: messages));
     } on Failure catch (e) {
+      if (isClosed || requestId != _loadRequestId) return;
       emit(ChatState(status: ChatStatus.failure, errorMessage: e.message));
     } catch (_) {
+      if (isClosed || requestId != _loadRequestId) return;
       emit(const ChatState(
         status: ChatStatus.failure,
         errorMessage: 'Could not load your chat.',
@@ -96,13 +99,16 @@ class ChatCubit extends Cubit<ChatState> {
 
     try {
       final reply = await _send(text);
+      if (isClosed) return;
       emit(state.copyWith(
         messages: [...state.messages, reply],
         isSending: false,
       ));
     } on Failure catch (e) {
+      if (isClosed) return;
       _fail(pending, text, e.message);
     } catch (_) {
+      if (isClosed) return;
       _fail(pending, text, 'Something went wrong. Please try again.');
     }
   }
@@ -124,6 +130,7 @@ class ChatCubit extends Cubit<ChatState> {
     try {
       await _clear(const NoParams());
     } catch (_) {
+      if (isClosed) return;
       emit(state.copyWith(
         messages: before,
         errorMessage: 'Could not clear your chat.',

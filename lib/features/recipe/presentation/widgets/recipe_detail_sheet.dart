@@ -72,7 +72,7 @@ class _RecipeDetail extends StatelessWidget {
                   size: 20,
                   color: recipe.missingIngredients.contains(item.name)
                       ? AppColors.muted
-                      : AppColors.ember,
+                      : AppColors.primary,
                 ),
                 const SizedBox(width: 10),
                 Expanded(

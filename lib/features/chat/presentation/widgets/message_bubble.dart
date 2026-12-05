@@ -37,7 +37,7 @@ class MessageBubble extends StatelessWidget {
                   : Border.all(
                       color: message.onTopic
                           ? AppColors.outline
-                          : AppColors.flame.withValues(alpha: 0.6),
+                          : AppColors.sky.withValues(alpha: 0.6),
                       width: 1.5,
                     ),
             ),
@@ -106,7 +106,7 @@ class _TypingBubbleState extends State<TypingBubble>
                               ((_controller.value * 3 - i).clamp(0.0, 1.0) *
                                   (1 - (_controller.value * 3 - i - 1).clamp(0.0, 1.0))),
                       child: const CircleAvatar(
-                          radius: 4, backgroundColor: AppColors.ember),
+                          radius: 4, backgroundColor: AppColors.primary),
                     ),
                   ),
               ],

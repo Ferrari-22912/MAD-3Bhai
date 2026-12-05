@@ -39,7 +39,7 @@ class IngredientSelectionPage extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.ember),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
             child: const Text('Log out'),
           ),
         ],
@@ -91,7 +91,12 @@ class IngredientSelectionPage extends StatelessWidget {
                 selected: state.category,
                 onSelected: cubit.selectCategory,
               ),
-              Expanded(child: _Body(state: state)),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: cubit.load,
+                  child: _Body(state: state),
+                ),
+              ),
             ],
           ),
         );
@@ -138,11 +143,11 @@ class _Header extends StatelessWidget {
                   'assets/images/logo.png',
                   width: 40,
                   height: 40,
-                  semanticLabel: '3Bhai logo',
+                  semanticLabel: 'Recipe Bhai logo',
                 ),
               ),
               const SizedBox(width: 10),
-              Text('3Bhai',
+              Text('Recipe Bhai',
                   style: text.titleLarge?.copyWith(color: Colors.white)),
               const Spacer(),
               _HeaderAction(
@@ -231,35 +236,51 @@ class _Body extends StatelessWidget {
 
     switch (state.status) {
       case IngredientStatus.loading:
-        return const Center(
-          child: CircularProgressIndicator(color: AppColors.ember),
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.55,
+              child: const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
+            ),
+          ],
         );
       case IngredientStatus.failure:
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.cloud_off_rounded,
-                    size: 48, color: AppColors.muted),
-                const SizedBox(height: 12),
-                Text(
-                  state.errorMessage ?? 'Could not load ingredients.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: cubit.load,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.ember,
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.55,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.cloud_off_rounded,
+                          size: 48, color: AppColors.muted),
+                      const SizedBox(height: 12),
+                      Text(
+                        state.errorMessage ?? 'Could not load ingredients.',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: cubit.load,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                        ),
+                        icon: const Icon(Icons.replay_rounded),
+                        label: const Text('Try again'),
+                      ),
+                    ],
                   ),
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Try again'),
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         );
       case IngredientStatus.loaded:
         return AnimatedSwitcher(
@@ -285,11 +306,19 @@ class _IngredientGrid extends StatelessWidget {
     final items = state.visible;
 
     if (items.isEmpty) {
-      return const Center(
-        child: Text(
-          'No ingredients match your search.',
-          style: TextStyle(color: AppColors.muted),
-        ),
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.55,
+            child: const Center(
+              child: Text(
+                'No ingredients match your search.',
+                style: TextStyle(color: AppColors.muted),
+              ),
+            ),
+          ),
+        ],
       );
     }
 
@@ -324,7 +353,7 @@ class _IngredientGrid extends StatelessWidget {
             child: Center(
               child: TextButton.icon(
                 onPressed: cubit.toggleExpanded,
-                style: TextButton.styleFrom(foregroundColor: AppColors.ember),
+                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
                 icon: Icon(
                   state.expanded
                       ? Icons.expand_less_rounded

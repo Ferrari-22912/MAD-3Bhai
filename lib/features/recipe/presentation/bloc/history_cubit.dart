@@ -35,17 +35,20 @@ class HistoryCubit extends Cubit<HistoryState> {
   final GetHistory _get;
   final DeleteHistoryItem _delete;
   final ClearHistory _clear;
+  int _loadRequestId = 0;
 
   Future<void> load() async {
+    final requestId = ++_loadRequestId;
     emit(const HistoryState());
     try {
-      emit(HistoryState(
-        status: HistoryStatus.loaded,
-        records: await _get(const NoParams()),
-      ));
+      final records = await _get(const NoParams());
+      if (isClosed || requestId != _loadRequestId) return;
+      emit(HistoryState(status: HistoryStatus.loaded, records: records));
     } on Failure catch (e) {
+      if (isClosed || requestId != _loadRequestId) return;
       emit(HistoryState(status: HistoryStatus.failure, errorMessage: e.message));
     } catch (_) {
+      if (isClosed || requestId != _loadRequestId) return;
       emit(const HistoryState(
         status: HistoryStatus.failure,
         errorMessage: 'Could not load your history.',
@@ -61,6 +64,7 @@ class HistoryCubit extends Cubit<HistoryState> {
     try {
       await _delete(id);
     } catch (_) {
+      if (isClosed) return;
       await load(); // restore the truth if the delete failed
     }
   }
@@ -70,6 +74,7 @@ class HistoryCubit extends Cubit<HistoryState> {
     try {
       await _clear(const NoParams());
     } catch (_) {
+      if (isClosed) return;
       await load();
     }
   }

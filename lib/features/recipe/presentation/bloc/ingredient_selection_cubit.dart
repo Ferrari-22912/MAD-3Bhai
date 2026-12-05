@@ -10,18 +10,23 @@ class IngredientSelectionCubit extends Cubit<IngredientSelectionState> {
       : super(const IngredientSelectionState());
 
   final GetIngredients _getIngredients;
+  int _loadId = 0;
 
   Future<void> load() async {
+    final id = ++_loadId;
     emit(state.copyWith(status: IngredientStatus.loading));
     try {
       final items = await _getIngredients(const NoParams());
+      if (isClosed || id != _loadId) return;
       emit(state.copyWith(status: IngredientStatus.loaded, all: items));
     } on Failure catch (e) {
+      if (isClosed || id != _loadId) return;
       emit(state.copyWith(
         status: IngredientStatus.failure,
         errorMessage: e.message,
       ));
     } catch (_) {
+      if (isClosed || id != _loadId) return;
       emit(state.copyWith(
         status: IngredientStatus.failure,
         errorMessage: 'Could not load ingredients. Try again.',
