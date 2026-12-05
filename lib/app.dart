@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
@@ -7,11 +10,13 @@ import 'package:three_bhai/core/theme/app_theme.dart';
 import 'package:three_bhai/features/auth/data/repositories/mock_auth_repository.dart';
 import 'package:three_bhai/features/auth/data/repositories/supabase_auth_repository.dart';
 import 'package:three_bhai/features/auth/domain/repositories/auth_repository.dart';
+import 'package:three_bhai/features/auth/domain/usecases/password_reset.dart';
 import 'package:three_bhai/features/auth/domain/usecases/sign_in.dart';
 import 'package:three_bhai/features/auth/domain/usecases/sign_out.dart';
 import 'package:three_bhai/features/auth/domain/usecases/sign_up.dart';
 import 'package:three_bhai/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:three_bhai/features/auth/presentation/pages/auth_page.dart';
+import 'package:three_bhai/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:three_bhai/features/chat/data/repositories/local_chat_repository.dart';
 import 'package:three_bhai/features/chat/data/repositories/supabase_chat_repository.dart';
 import 'package:three_bhai/features/chat/domain/repositories/chat_repository.dart';
@@ -44,10 +49,58 @@ import 'package:three_bhai/features/recipe/presentation/pages/recipe_results_pag
 abstract final class AppRoutes {
   static const auth = '/';
   static const ingredients = '/ingredients';
+  static const resetPassword = '/reset-password';
 }
 
-class ThreeBhaiApp extends StatelessWidget {
+class ThreeBhaiApp extends StatefulWidget {
   const ThreeBhaiApp({super.key});
+
+  @override
+  State<ThreeBhaiApp> createState() => _ThreeBhaiAppState();
+}
+
+class _ThreeBhaiAppState extends State<ThreeBhaiApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  StreamSubscription<dynamic>? _authSubscription;
+  late bool _recoveryRouteActive;
+
+  @override
+  void initState() {
+    super.initState();
+    _recoveryRouteActive = _startsOnPasswordResetRoute();
+    if (AppConfig.hasSupabase) {
+      _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen(
+        (data) {
+          if (data.event != AuthChangeEvent.passwordRecovery ||
+              _recoveryRouteActive) {
+            return;
+          }
+          _recoveryRouteActive = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+              AppRoutes.resetPassword,
+              (route) => false,
+            );
+          });
+        },
+      );
+    }
+  }
+
+  bool _startsOnPasswordResetRoute() {
+    final route = kIsWeb
+        ? Uri.base.path
+        : Uri.parse(
+            WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+          ).path;
+    return route == AppRoutes.resetPassword;
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +167,8 @@ class ThreeBhaiApp extends StatelessWidget {
             signIn: SignIn(repo),
             signUp: SignUp(repo),
             signOut: SignOut(repo),
+            sendPasswordResetEmail: SendPasswordResetEmail(repo),
+            updatePassword: UpdatePassword(repo),
           );
         },
         child: Builder(
@@ -123,14 +178,28 @@ class ThreeBhaiApp extends StatelessWidget {
                 context.read<AuthRepository>().currentUser != null;
 
             return MaterialApp(
+              navigatorKey: _navigatorKey,
               title: 'Recipe Bhai',
               debugShowCheckedModeBanner: false,
               theme: AppTheme.light,
-              initialRoute: signedIn ? AppRoutes.ingredients : AppRoutes.auth,
+              initialRoute: _recoveryRouteActive
+                  ? AppRoutes.resetPassword
+                  : signedIn
+                      ? AppRoutes.ingredients
+                      : AppRoutes.auth,
               routes: {
                 AppRoutes.auth: (context) => AuthPage(
                       onAuthenticated: () => Navigator.of(context)
                           .pushReplacementNamed(AppRoutes.ingredients),
+                    ),
+                AppRoutes.resetPassword: (context) => ResetPasswordPage(
+                      onContinue: () {
+                        _recoveryRouteActive = false;
+                        _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+                          AppRoutes.ingredients,
+                          (route) => false,
+                        );
+                      },
                     ),
                 AppRoutes.ingredients: (context) =>
                     BlocProvider<IngredientSelectionCubit>(

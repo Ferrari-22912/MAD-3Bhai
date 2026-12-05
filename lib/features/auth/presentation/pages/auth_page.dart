@@ -6,6 +6,7 @@ import 'package:three_bhai/core/utils/validators.dart';
 import 'package:three_bhai/core/widgets/gradient_button.dart';
 import 'package:three_bhai/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:three_bhai/features/auth/presentation/bloc/auth_state.dart';
+import 'package:three_bhai/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:three_bhai/features/auth/presentation/widgets/auth_text_field.dart';
 
 class AuthPage extends StatefulWidget {
@@ -238,6 +239,24 @@ class _AuthPageState extends State<AuthPage> {
                 ),
               ],
             ),
+            if (_isLogin)
+              TextButton.icon(
+                onPressed: enabled
+                    ? () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ForgotPasswordPage(
+                              initialEmail: _email.text.trim(),
+                            ),
+                          ),
+                        )
+                    : null,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  minimumSize: const Size(0, 40),
+                ),
+                icon: const Icon(Icons.lock_reset_rounded, size: 18),
+                label: const Text('Forgot password?'),
+              ),
           ],
         ),
       ),
@@ -276,7 +295,10 @@ class _Brand extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        Text('Recipe Bhai', style: text.displaySmall?.copyWith(color: Colors.white)),
+        Text(
+          'Recipe Bhai',
+          style: text.displaySmall?.copyWith(color: Colors.white),
+        ),
         const SizedBox(height: 4),
         Text(
           'Three brothers. One kitchen. Zero food waste.',

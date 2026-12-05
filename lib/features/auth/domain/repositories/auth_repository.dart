@@ -15,4 +15,10 @@ abstract interface class AuthRepository {
   });
 
   Future<void> signOut();
+
+  /// Sends a recovery link that returns to the app's password reset screen.
+  Future<void> sendPasswordResetEmail({required String email});
+
+  /// Saves a new password using the recovery session from the email link.
+  Future<void> updatePassword({required String password});
 }

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import 'package:three_bhai/core/error/failures.dart';
 import 'package:three_bhai/features/auth/domain/entities/auth_user.dart';
@@ -76,6 +79,46 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() => _client.auth.signOut();
+
+  @override
+  Future<void> sendPasswordResetEmail({required String email}) async {
+    try {
+      await _client.auth
+          .resetPasswordForEmail(
+            email.trim(),
+            redirectTo: _passwordResetRedirect,
+          )
+          .timeout(const Duration(seconds: 20));
+    } on AuthException catch (e) {
+      throw _fromAuth(e);
+    } on TimeoutException {
+      throw const NetworkFailure();
+    } catch (_) {
+      throw const NetworkFailure();
+    }
+  }
+
+  @override
+  Future<void> updatePassword({required String password}) async {
+    try {
+      await _client.auth
+          .updateUser(UserAttributes(password: password))
+          .timeout(const Duration(seconds: 20));
+    } on AuthException catch (e) {
+      throw _fromAuth(e);
+    } on TimeoutException {
+      throw const NetworkFailure();
+    } catch (_) {
+      throw const NetworkFailure();
+    }
+  }
+
+  String get _passwordResetRedirect {
+    if (!kIsWeb) return 'com.threebhai.app://auth/reset-password';
+    return Uri.base
+        .replace(path: '/reset-password', query: null, fragment: null)
+        .toString();
+  }
 
   AuthUser _map(User user) => AuthUser(
         id: user.id,

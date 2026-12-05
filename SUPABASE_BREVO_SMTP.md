@@ -46,7 +46,18 @@ confirmation enabled in production, then test a new signup and password reset
 with an address outside your Supabase organization. Check Brevo transactional
 logs and Supabase Auth logs if delivery fails. Add your deployed site origin to
 Supabase **Authentication > URL Configuration > Redirect URLs** so confirmation
-links return to Recipe Bhai.
+links return to Recipe Bhai. Add every recovery callback below to the project's
+**Authentication > URL Configuration > Redirect URLs** allowlist:
+
+- Web: `https://YOUR_WEB_DOMAIN/reset-password` (and the corresponding local
+  development URL when testing).
+- Android/iOS: `com.threebhai.app://auth/reset-password`.
+
+The app opens a dedicated new-password screen after Supabase processes the
+recovery link. Keep the Supabase **Reset Password** email template's action URL
+based on `{{ .ConfirmationURL }}` so the per-request redirect is honored; do not
+hard-code the production website into the template if the app's native callback
+must also work.
 
 ## Security notes
 
