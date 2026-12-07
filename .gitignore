@@ -32,3 +32,6 @@ node_modules/
 *.zip
 # Archives
 *.rar
+
+# Kotlin build cache
+android/.kotlin/
