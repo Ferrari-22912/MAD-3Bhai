@@ -27,7 +27,7 @@ abstract final class LegalContent {
 
   /// Replace with a monitored support address before publishing. It is also
   /// used by the public pages in `web/`.
-  static const supportEmail = 'support@recipebhai.app';
+  static const supportEmail = '64292@students.riphah.edu.pk';
 
   static const lastUpdated = '7 December 2026';
 
