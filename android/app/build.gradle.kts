@@ -20,7 +20,6 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.threebhai.app"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
