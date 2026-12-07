@@ -2,6 +2,8 @@
 
 Project-specific status snapshot: **2026-11-17**. This is a developer handoff checklist, not a Play Console submission. The instructor/account owner must make the account, policy, pricing, distribution, and contact decisions. Verify Play Console's current requirements again at submission time.
 
+> **Update 2026-12-07:** Privacy Policy, Terms & Conditions and Account Deletion are now available in the app and as public web pages (`web/privacy.html`, `web/terms.html`, `web/account-deletion.html`), and the Android release signing config plus a signed-AAB GitHub workflow have been added. See the `RecipeBhai-Final-Build` package for the current submission pack.
+
 ## Project facts seen in this repository
 
 - Store-facing app name: **Recipe Bhai**. Android label and iOS display name use this name.

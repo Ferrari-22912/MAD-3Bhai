@@ -12,6 +12,9 @@ installations remain compatible.
 > Configure authentication email through Brevo: see **SUPABASE_BREVO_SMTP.md**.
 > Play Store readiness and handoff checklist: see **PLAY_STORE_READINESS.md**.
 > Database scripts to paste into Supabase: see **supabase/sql/**.
+> Privacy Policy, Terms & Conditions and Account Deletion are available in
+> the app (login screen and Settings) and as public pages at `/privacy`,
+> `/terms` and `/account-deletion` when the web build is deployed.
 
 ## Deploy the web app to Vercel
 
