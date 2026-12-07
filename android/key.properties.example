@@ -1,0 +1,9 @@
+# Copy this file to android/key.properties and fill in your own values.
+# key.properties and *.jks are git-ignored: never commit real secrets.
+#
+# storeFile is resolved relative to android/app/, so
+# "upload-keystore.jks" means android/app/upload-keystore.jks.
+storePassword=YOUR_STORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=upload
+storeFile=upload-keystore.jks
